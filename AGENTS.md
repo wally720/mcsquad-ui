@@ -6,3 +6,11 @@
 - Modela la apariencia con temas y pintores. Mantén las operaciones de negocio, paquetes de red y activos específicos en los mods consumidores.
 - Ejecuta `./gradlew clean build`. Para cambios visuales usa `./gradlew runClient` en un perfil de prueba y captura el resultado real, incluyendo un formato estrecho. Para cambios de carga arranca `./gradlew runServer` en un entorno local y cierra con `stop`.
 - Guarda evidencias revisadas con resolución y escala efectiva. Excluye mundos, credenciales, identificadores privados, registros completos y JAR de terceros. Comprueba los enlaces y el informe de pruebas antes de publicar.
+
+## Fase 2 · 0.2.0-alpha.1
+
+- Mantén `docs/phase-1/` y `docs/audit/` como históricos. Conserva los JAR anteriores en `artifacts/` y comprueba `sha256sum -c SHA256SUMS` desde ese directorio.
+- Usa `UiScreen` para el extractor nativo y `ArtScreen` para capas Java2D. Las clases con RenderSystem, GpuTexture y el gestor de recursos pertenecen a `client`. Cierra recursos al redimensionar y salir. No cierres los samplers compartidos.
+- Muta hijos entre recorridos. Comprueba foco, captura, invalidación y limpieza del editor al retirar nodos. Al cambiar la entrada prueba clic y escritura en una sola secuencia. Conserva la licencia de las fuentes.
+- Verifica el botón normal, hover y pulsado en la misma región. `VisualRegressionTest` lee PNG reales de Fase 2. Si cambian coordenadas de referencia documenta la nueva región.
+- Distingue mediciones de CPU, trazas del cliente, pruebas sin juego y evaluación visual. Identifica GPU, backend, escala efectiva y JAR probado. Evita prometer rendimiento de producción a partir de llvmpipe.

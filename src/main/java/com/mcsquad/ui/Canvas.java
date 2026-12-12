@@ -34,9 +34,16 @@ public interface Canvas {
         fill(new Box(b.x(), b.y() + r, b.w(), b.h() - 2 * r), color);
         for (int i = 0; i < r; i++) {
             double dy = r - i - .5;
-            int dx = r - (int) Math.round(Math.sqrt((double) r * r - dy * dy));
-            fill(new Box(b.x() + dx, b.y() + i, b.w() - 2 * dx, 1), color);
-            fill(new Box(b.x() + dx, b.bottom() - 1 - i, b.w() - 2 * dx, 1), color);
+            double edge = r - Math.sqrt((double) r * r - dy * dy);
+            int dx = (int) Math.ceil(edge);
+            int soft = color & 0xffffff | ((int) Math.round((color >>> 24) * (dx - edge)) << 24);
+            for (int y : new int[] {b.y() + i, b.bottom() - 1 - i}) {
+                fill(new Box(b.x() + dx, y, b.w() - 2 * dx, 1), color);
+                if (dx > 0) {
+                    fill(new Box(b.x() + dx - 1, y, 1, 1), soft);
+                    fill(new Box(b.right() - dx, y, 1, 1), soft);
+                }
+            }
         }
     }
 

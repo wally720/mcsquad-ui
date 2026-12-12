@@ -11,10 +11,10 @@ import net.minecraft.network.chat.Component;
 import java.util.*;
 
 public class UiScreen extends Screen {
-    private final Node root;
-    private final Theme theme;
-    private final Map<Node, EditBox> editors = new IdentityHashMap<>();
-    private Scene scene;
+    protected final Node root;
+    protected final Theme theme;
+    protected final Map<Node, EditBox> editors = new IdentityHashMap<>();
+    protected Scene scene;
 
     public UiScreen(Component title, Node root, Theme theme) {
         super(title);
@@ -26,17 +26,20 @@ public class UiScreen extends Screen {
     protected void init() {
         if (scene == null) scene = new Scene(root);
         scene.layout(new Box(0, 0, width, height));
+        syncEditors();
     }
 
     @Override
     public void removed() {
+        minecraft.textInputManager().stopTextInput(this);
+        for (EditBox box : editors.values()) if (box.isFocused()) box.setFocused(false);
         if (scene != null) scene.close();
         scene = null;
         editors.clear();
         super.removed();
     }
 
-    private EditBox editor(Node n) {
+    protected EditBox editor(Node n) {
         return editors.computeIfAbsent(
                 n,
                 field -> {
@@ -46,22 +49,39 @@ public class UiScreen extends Screen {
                     box.setTextShadow(false);
                     box.setHint(hint.copy().withColor(0xacbed9));
                     box.setMaxLength(256);
+                    box.setValue(field.value());
                     box.setResponder(field::value);
                     return box;
                 });
     }
 
-    private EditBox active() {
+    // SDL can queue a click and text before the next render. Arm the screen before the click.
+    protected void syncEditors() {
+        var input = minecraft.textInputManager();
+        if (scene.hasTextFields()) input.startTextInput(this);
+        else input.stopTextInput(this);
+        editors.entrySet()
+                .removeIf(
+                        entry -> {
+                            Node n = entry.getKey();
+                            EditBox box = entry.getValue();
+                            if (!n.focused() && box.isFocused()) box.setFocused(false);
+                            return !n.mounted();
+                        });
+    }
+
+    protected EditBox active() {
         Node n = scene.focused();
         if (n == null || n.kind != Node.Kind.TEXT_FIELD) return null;
         EditBox box = editor(n);
+        if (!box.getValue().equals(n.value())) box.setValue(n.value());
         if (!box.isFocused()) box.setFocused(true);
         return box;
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
-        scene.layout(new Box(0, 0, width, height));
+        syncEditors();
         scene.draw(new MinecraftCanvas(g, font, this::editor), theme, g.mouseX(), g.mouseY());
     }
 
@@ -76,7 +96,7 @@ public class UiScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
         EditBox box = active();
-        return box != null && box.mouseDragged(e, dx, dy);
+        return scene.drag(e.x()) || box != null && box.mouseDragged(e, dx, dy);
     }
 
     @Override
@@ -94,6 +114,8 @@ public class UiScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent e) {
+        if (e.isEscape() && scene.escape()) return true;
+        if ((e.isLeft() || e.isRight()) && scene.step(e.isRight() ? 1 : -1)) return true;
         if (e.isCycleFocus()) {
             scene.tab(e.hasShiftDown());
             return true;

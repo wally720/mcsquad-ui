@@ -12,6 +12,7 @@ final class Layout {
     }
 
     static void place(Node n, Box slot, Box clip) {
+        n.dirty = false;
         Box room = slot.inset(n.margin);
         int w = n.width == 0 ? room.w() : Math.min(room.w(), n.width);
         int h = n.height == 0 ? room.h() : Math.min(room.h(), n.height);
@@ -26,16 +27,21 @@ final class Layout {
         Box b = n.box.inset(n.padding);
         Box visible = n.clip.intersect(b);
         switch (n.kind) {
-            case ROW, COLUMN, SCROLL_VIEW -> line(n, b, visible);
+            case TABS, ROW, COLUMN, SCROLL_VIEW -> line(n, b, visible);
             case GRID -> grid(n, b, visible);
             default -> n.children.forEach(child -> place(child, b, visible));
         }
     }
 
     private static void line(Node n, Box b, Box clip) {
-        boolean row = n.kind == ROW, scrolling = n.kind == SCROLL_VIEW;
+        boolean row = n.kind == ROW || n.kind == TABS, scrolling = n.kind == SCROLL_VIEW;
         int length = row ? b.w() : b.h();
-        int fixed = (n.children.size() - 1) * n.gap, flex = 0;
+        int count = n.children.size();
+        int gap =
+                scrolling || count == 1
+                        ? n.gap
+                        : Math.min(n.gap, Math.max(0, (length - count) / (count - 1)));
+        int fixed = (count - 1) * gap, flex = 0;
         for (Node c : n.children) {
             int size = row ? c.width : c.height;
             if (size == 0) flex++;
@@ -47,21 +53,33 @@ final class Layout {
             n.limit = Math.max(0, fixed + free - length);
             n.offset = Math.min(n.offset, n.limit);
         }
+        int available = Math.max(0, length - gap * (count - 1));
+        int wanted = fixed - gap * (count - 1) + flex;
+        boolean shrink = !scrolling && wanted > available;
         int cursor = -n.offset;
         for (Node c : n.children) {
             int size = row ? c.width : c.height;
-            if (size == 0) {
-                size = free / flex--;
-                free -= size;
+            if (shrink) {
+                int weight = Math.max(1, size) + 2 * c.margin;
+                int reserve = available >= count ? 1 : 0;
+                size = reserve + (int) ((long) (available - reserve * count) * weight / wanted);
+                available -= size;
+                wanted -= weight;
+                count--;
+            } else {
+                if (size == 0) {
+                    size = free / flex--;
+                    free -= size;
+                }
+                size += 2 * c.margin;
             }
-            size += 2 * c.margin;
             if (!scrolling) size = Math.max(0, Math.min(size, length - cursor));
             Box slot =
                     row
                             ? new Box(b.x() + cursor, b.y(), size, b.h())
                             : new Box(b.x(), b.y() + cursor, b.w(), size);
             place(c, slot, clip);
-            cursor += size + n.gap;
+            cursor += size + gap;
         }
     }
 

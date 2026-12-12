@@ -1,0 +1,33 @@
+--- clean ---
+BUILD SUCCESSFUL in 5s
+7 actionable tasks: 7 executed
+--- client ---
+		MCSquad 3.22.0 (mcsquad)
+		MCSquad UI 0.2.0-alpha.1 (mcsquad_ui)
+		Minecraft 26.4 (minecraft)
+		NeoForge 26.4.0.0-beta (neoforge)
+[22:06:45] [Render thread/INFO] [minecraft/Minecraft]: Using graphics backend Vulkan, using drivers: 1.4.305 llvmpipe Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)
+[22:08:05] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+--- client4 ---
+		MCSquad 3.22.0 (mcsquad)
+		MCSquad UI 0.2.0-alpha.1 (mcsquad_ui)
+		Minecraft 26.4 (minecraft)
+		NeoForge 26.4.0.0-beta (neoforge)
+[22:08:18] [Render thread/INFO] [minecraft/Minecraft]: Using graphics backend Vulkan, using drivers: 1.4.305 llvmpipe Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)
+[22:09:14] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+--- server ---
+		MCSquad 3.22.0 (mcsquad)
+		MCSquad UI 0.2.0-alpha.1 (mcsquad_ui)
+		Minecraft 26.4 (minecraft)
+		NeoForge 26.4.0.0-beta (neoforge)
+[22:07:08] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on 127.0.0.1:0
+[22:07:08] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.416s)! For help, type "help"
+[22:07:09] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: There are 0 of a max of 20 players online:
+[22:07:11] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+BUILD SUCCESSFUL in 29s
+6 actionable tasks: 3 executed, 3 up-to-date
+--- font ---
+lmroman10-regular.otf LMRoman10-Regular español OK
+dejavusans.ttf DejaVu Sans español OK
+dejavusansmono.ttf DejaVu Sans Mono español OK
+dejavuserif.ttf DejaVu Serif español OK

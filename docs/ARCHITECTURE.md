@@ -1,28 +1,24 @@
-# Arquitectura del núcleo 0.1.0-alpha.1
+# Arquitectura 0.2.0-alpha.1
 
-La plataforma de referencia usa Minecraft 26.4, NeoForge 26.4.0.0-beta, Java 25 y Gradle 9.2.1. MCSquad 3.22.0 se usa para validar convivencia. La biblioteca puede arrancar sola.
+La plataforma de referencia es Minecraft 26.4 con NeoForge 26.4.0.0-beta, Java 25 y Gradle 9.2.1. MCSquad 3.22.0 se incluye en las pruebas de convivencia, fuera de las dependencias de la biblioteca.
 
-## Flujo de una pantalla
+## Del evento al fotograma
 
-1. El mod crea un árbol de [Node](../src/main/java/com/mcsquad/ui/Node.java) con hijos fijos y valores leídos mediante proveedores. Un nodo tiene un único padre. Las acciones pertenecen al consumidor.
-2. [UiScreen](../src/main/java/com/mcsquad/ui/client/UiScreen.java) monta una [Scene](../src/main/java/com/mcsquad/ui/Scene.java) en el primer `init`. Al redimensionar se mantiene la instancia. El desmontaje ocurre en orden inverso al montaje y libera los editores.
-3. [Layout](../src/main/java/com/mcsquad/ui/Layout.java) distribuye la caja lógica de la pantalla. Cada nodo conserva sus límites completos y la intersección visible con sus ancestros. Se recalcula en cada extracción y al desplazar. El coste de recorrer y posicionar es lineal en el tamaño del árbol.
-4. La escena busca controles de delante hacia atrás en orden inverso de dibujo. La pulsación captura un único destino. La liberación solo lo activa sobre el mismo control. Tab recorre el orden de construcción y ajusta los ancestros desplazables. El teclado del campo se delega a `EditBox`.
-5. Cada nodo resuelve su tema, abre un recorte rectangular, pinta y recorre sus hijos. Un bloque `finally` restaura el recorte. [MinecraftCanvas](../src/main/java/com/mcsquad/ui/client/MinecraftCanvas.java) traduce las llamadas a `GuiGraphicsExtractor` de 26.4. Las referencias a recursos son identificadores.
+1. [Node](../src/main/java/com/mcsquad/ui/Node.java) conserva los datos visuales y la relación padre-hijo. El consumidor añade o retira subárboles desde el hilo de interfaz, entre recorridos. Los proveedores de texto y progreso deben permanecer libres de efectos secundarios.
+2. [Scene](../src/main/java/com/mcsquad/ui/Scene.java) mantiene el orden de dibujo y foco. Inserciones y retiradas reconstruyen el índice. Al retirar un nodo se desmontan primero sus descendientes y se descartan las capturas y el foco retirados. Los nodos conservados mantienen su identidad. Una ventana modal bloquea los controles inferiores. El desplegable se pinta al final.
+3. [Layout](../src/main/java/com/mcsquad/ui/Layout.java) calcula cajas completas e intersecciones visibles semiabiertas. Un cambio geométrico invalida los ancestros. Con la misma ventana y la raíz limpia se omite el recorrido. Al faltar espacio se comprimen proporcionalmente los tamaños y se reserva una unidad por hijo mientras sea posible. Un contenedor desplazable puede exceder el alto.
+4. [Theme](../src/main/java/com/mcsquad/ui/Theme.java) y pintores por nodo y tipo separan aspecto e interacción. El orden de resolución es pintor local, pintor del tema y dibujo base. [Motion](../src/main/java/com/mcsquad/ui/Motion.java) evalúa tiempo absoluto. El consumidor conserva el reloj y la política de movimiento.
+5. [UiScreen](../src/main/java/com/mcsquad/ui/client/UiScreen.java) conecta teclado, ratón y EditBox. El editor recibe el valor antes de instalar el receptor. En el modo nativo Minecraft dibuja la edición. En el modo gráfico la vista presenta el valor mediante sus propias fuentes.
 
-## Decisiones de reutilización
+## Elección del pipeline
 
-La [matriz histórica](audit/COMPONENT_MATRIX.md) y la [auditoría técnica](audit/TECHNICAL_AUDIT.md) motivaron estas adaptaciones.
+Se revisaron las fuentes parcheadas de `GuiGraphicsExtractor`, `OverlayTexture`, `SamplerCache`, `NativeImage` y `TextureManager` de la plataforma fijada. El extractor resuelve texto nativo, scissor, rectángulos y blits. Para contornos arbitrarios, fuentes vectoriales, máscaras y convolución se eligió Java2D del JDK. Evita introducir otra dependencia gráfica. El coste de la rasterización y transferencia se detalla en [rendimiento](phase-2/PERFORMANCE.md).
 
-| Origen | Aplicación en el núcleo |
-|---|---|
-| Instacraft, DisposicionDeInstacraft.Caja y Rejilla | Límites semiabiertos compartidos por dibujo y ratón. Intersección en ambos ejes y reparto del resto de píxeles en la rejilla. |
-| Skins, SquadButton | Selección visual por estado, desacoplada de las texturas y el sonido del mod. |
-| Market, NumericEditBox y Skins, SkinRenameScreen | Composición con EditBox sin borde. Los filtros comerciales quedan fuera. |
-| Skins, SkinList | El caso de contenido mixto necesita hijos arbitrarios. ScrollView organiza una columna con recorte, sin depender de entradas de una lista seleccionable. |
+- [MinecraftCanvas](../src/main/java/com/mcsquad/ui/client/MinecraftCanvas.java) sigue disponible para el extractor directo. Las esquinas por franjas aplican alfa de cobertura en la frontera.
+- [Art](../src/main/java/com/mcsquad/ui/Art.java) dibuja en ARGB con antialiasing de contornos y texto, composición SrcOver y transformaciones locales. [ArtScreen](../src/main/java/com/mcsquad/ui/client/ArtScreen.java) carga recursos mediante ResourceManager y mantiene cachés por pantalla. La escala de rasterizado llega a 3×. Una escala GUI superior amplía el resultado por interpolación.
+- [Surface](../src/main/java/com/mcsquad/ui/client/Surface.java) mantiene BufferedImage, NativeImage, GpuTexture RGBA8 y su vista. Usa los flags de copia y muestreo empleados por OverlayTexture. En una revisión nueva copia los píxeles, ejecuta writeToGpuTexture y compone con un blit de GuiGraphicsExtractor. Un cambio de tamaño recrea las reservas. Al retirar la pantalla se cierran vista, textura e imagen nativa. El sampler pertenece al caché de Minecraft.
+- La entrada común solo declara el mod. El suscriptor de demo se limita al cliente y requiere una propiedad. El servidor no instancia la superficie.
 
-El punto de entrada común solo declara el mod. El suscriptor de demostración está limitado a Dist.CLIENT y requiere una propiedad explícita. El núcleo desconoce mundos, inventarios y red. El servidor conserva la autoridad sobre cualquier operación de los consumidores.
+## Procedencia y límites
 
-## Alcance
-
-Reemplazar la estructura exige crear otra escena y conservar explícitamente el estado deseado. El layout no calcula medidas intrínsecas de texto. Los fondos por franjas aumentan el número de comandos de dibujo. No se ha medido el coste en listas masivas. Véanse [API](API.md) y [validación](phase-1/TEST_REPORT.md).
+De la [matriz](audit/COMPONENT_MATRIX.md) y [auditoría técnica](audit/TECHNICAL_AUDIT.md) se conservan las cajas compartidas de Instacraft, la separación de estados de SquadButton y la composición con EditBox de Market y Skins. La lista de hijos mixtos tiene su propio recorte. Inventarios, red y lógica de negocio siguen en los consumidores. [Limitaciones](phase-2/LIMITATIONS.md).

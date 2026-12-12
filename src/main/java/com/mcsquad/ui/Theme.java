@@ -13,7 +13,37 @@ public record Theme(
         float scale,
         int radius,
         Map<String, String> textures,
-        Map<Node.Kind, Node.Painter> painters) {
+        Map<Node.Kind, Node.Painter> painters,
+        Effects effects) {
+    public record Effects(float border, float tracking, int shadow, int glow, float seconds) {}
+
+    public Theme(
+            int panel,
+            int card,
+            int edge,
+            int ink,
+            int accent,
+            int highlight,
+            String font,
+            float scale,
+            int radius,
+            Map<String, String> textures,
+            Map<Node.Kind, Node.Painter> painters) {
+        this(
+                panel,
+                card,
+                edge,
+                ink,
+                accent,
+                highlight,
+                font,
+                scale,
+                radius,
+                textures,
+                painters,
+                new Effects(1, 0, 0x66000000, accent, .22f));
+    }
+
     public Theme {
         textures = Map.copyOf(textures);
         painters = Map.copyOf(painters);
@@ -38,25 +68,30 @@ public record Theme(
 
     public Theme typography(String name, float size, int color) {
         return new Theme(
-                panel, card, edge, color, accent, highlight, name, size, radius, textures,
-                painters);
+                panel, card, edge, color, accent, highlight, name, size, radius, textures, painters,
+                effects);
     }
 
     public void paint(Canvas c, Node n) {
         Box b = n.bounds();
         int outline = n.focused() ? accent : edge;
-        int active = n.pressed() ? edge : n.hovered() ? highlight : accent;
+        int active =
+                n.disabled()
+                        ? edge
+                        : n.selected()
+                                ? highlight
+                                : n.pressed() ? edge : n.hovered() ? highlight : accent;
         String image = textures.getOrDefault(n.texture(), n.texture());
         switch (n.kind) {
             case PANEL -> c.frame(b, radius, edge, panel);
-            case CARD -> c.frame(b, radius, edge, card);
+            case CARD, DIALOG -> c.frame(b, radius, edge, card);
             case LABEL -> c.text(b, n.caption(), font, ink, scale);
             case IMAGE -> c.image(b, image);
             case BUTTON -> {
                 c.frame(b, radius, n.focused() ? ink : active, active);
                 c.text(b, n.caption(), font, n.pressed() ? ink : panel, scale);
             }
-            case ICON_BUTTON -> {
+            case ICON_BUTTON, IMAGE_BUTTON -> {
                 c.frame(b, radius, n.hovered() ? highlight : outline, n.pressed() ? edge : card);
                 int s = Math.max(0, Math.min(b.w(), b.h()) - 8);
                 c.image(new Box(b.x() + (b.w() - s) / 2, b.y() + (b.h() - s) / 2, s, s), image);
@@ -65,7 +100,34 @@ public record Theme(
                 c.frame(b, radius, outline, panel);
                 c.editor(n, this);
             }
-            case PROGRESS_BAR -> {
+            case TOOLTIP, TOAST, DROPDOWN, TOGGLE, CHECKBOX -> {
+                c.frame(b, radius, outline, n.selected() ? accent : card);
+                String prefix =
+                        n.kind == Node.Kind.CHECKBOX || n.kind == Node.Kind.TOGGLE
+                                ? (n.selected() ? "[x] " : "[ ] ")
+                                : "";
+                c.text(b, prefix + n.caption(), font, n.selected() ? panel : ink, scale);
+            }
+            case CIRCULAR_PROGRESS -> {
+                int r = Math.max(1, Math.min(b.w(), b.h()) / 2 - 2),
+                        x = b.x() + b.w() / 2,
+                        y = b.y() + b.h() / 2;
+                if (c instanceof Art a) {
+                    a.stroke(Art.circle(x, y, r), 3, edge);
+                    a.stroke(Art.arc(x, y, r, 90, -360 * n.fraction()), 3, accent);
+                } else
+                    for (int i = 0; i < 360; i += 2) {
+                        double angle = Math.toRadians(i);
+                        c.fill(
+                                new Box(
+                                        x + (int) (r * Math.sin(angle)) - 1,
+                                        y - (int) (r * Math.cos(angle)) - 1,
+                                        2,
+                                        2),
+                                i < 360 * n.fraction() ? accent : edge);
+                    }
+            }
+            case SLIDER, PROGRESS_BAR -> {
                 c.round(b, radius, edge);
                 c.round(
                         new Box(b.x(), b.y(), (int) Math.round(b.w() * n.fraction()), b.h()),

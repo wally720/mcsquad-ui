@@ -1,9 +1,9 @@
 # Hoja de ruta
 
-| Etapa | Estado | Criterio |
-|---|---|---|
-| [Fase 0](audit/README.md) | Registro histórico conservado | Revisar las clasificaciones y las vistas pendientes antes de migrar. |
-| [Fase 1](phase-1/TEST_REPORT.md) | Alpha de desarrollo para revisión | Núcleo, nueve controles, demo, pruebas de cliente y servidor con MCSquad 3.22.0. |
-| Después de la revisión | Sin iniciar | Considerar narración, navegación avanzada, medición de texto y pruebas de rendimiento según las necesidades verificadas. |
+| Etapa | Entrega |
+|---|---|
+| [Fase 0](audit/README.md) | Registro histórico sin cambios. |
+| [Fase 1](phase-1/TEST_REPORT.md) | Núcleo inicial, nueve controles y Observatorio, disponible en la etiqueta v0.1.0-alpha.1. |
+| [Fase 2](phase-2/TEST_REPORT.md) | Alpha gráfica 0.2.0-alpha.1. Diecinueve controles, temas, composición de capas y tres identidades para revisión. |
 
-La referencia de planificación es **MCSquad 3.22.0**. Las versiones citadas en los documentos y evidencias de la auditoría describen el entorno de aquella fase. Quedan fuera de esta entrega UI Studio completo, el códice, migraciones productivas y cualquier decisión sobre API estable.
+La referencia de compatibilidad vigente es **MCSquad 3.22.0**. Antes de decidir una migración se debe revisar la [matriz](phase-2/CAPABILITIES.md), especialmente coste de CPU, accesibilidad, composición de texto y calidad artística. No se ha iniciado la Fase 3 ni UI Studio completo.

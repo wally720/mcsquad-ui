@@ -15,3 +15,22 @@ Todos se crean con fábricas de [Node](../src/main/java/com/mcsquad/ui/Node.java
 | ProgressBar | `progressBar(fraction)` | Proveedor de fracción entre 0 y 1. El valor numérico se muestra en un Label separado | [60 %](phase-1/screenshots/accion-1920x1080-gui3.png) |
 
 El recorte y el área de interacción son rectangulares incluso en siluetas redondeadas. La tipografía interna del editor nativo sigue las métricas de Minecraft. Los controles propios no tienen todavía narración individual.
+
+## Ampliación de Fase 2
+
+Las nueve filas anteriores enlazan su validación histórica. El catálogo actual tiene 19 controles. Estas fábricas de `Node` se pueden utilizar en ambas rutas de dibujo. La [demo](../src/main/java/com/mcsquad/ui/client/Gallery.java) usa pintores propios sobre ArtScreen.
+
+| Componente | API | Acción y evidencia |
+|---|---|---|
+| Dialog | `dialog(children...)` | Al añadirlo captura el ámbito de foco. Esc cierra la ventana dinámica y restaura el foco anterior. [Muestra](phase-2/screenshots/materiales.png) |
+| Tabs | `tabs(names, onIndex)` | Botones con un índice seleccionado. El consumidor cambia el contenido. [Tres temas](phase-2/recordings/temas.mp4) |
+| Dropdown | `dropdown(names, onIndex)` | Lista superpuesta, clic o flechas y cierre con Esc. [Menú](phase-2/screenshots/desplegable.png) |
+| Toggle | `toggle(label, initial, onChange)` | Activa y detiene partículas. [Apagado](phase-2/screenshots/compacto-960x720-gui3.png) |
+| Checkbox | `checkbox(label, initial, onChange)` | Selección binaria. Controla el halo y deshabilita el deslizador. [Desmarcado](phase-2/screenshots/deshabilitado.png) |
+| Slider | `slider(initial, onChange)` | Clic y arrastre limitado a 0–1, flechas en pasos de 0,05. [Arrastre](phase-2/screenshots/deslizador.png) |
+| Tooltip | `tooltip(owner, text)` | Visible con foco o puntero sobre el dueño. La composición decide la posición. [Ayuda](phase-2/screenshots/tooltip.png) |
+| Toast | `toast(text)` | Mensaje insertable. El anfitrión determina duración, salida y retirada. [Confirmación](phase-2/screenshots/toast.png) |
+| CircularProgress | `circularProgress(supplier)` | Arco proporcional, pintado por segmentos en el extractor básico y vectorial en Art. [Anillo](phase-2/screenshots/medieval.png) |
+| ImageButton | `imageButton(id, name, action)` | Control de imagen con foco y activación. La demo usa un emblema de 256². [Emblema](phase-2/screenshots/futurista.png) |
+
+Los pintores consultan `hovered()`, `pressed()`, `focused()`, `selected()` y `disabled()`. Un ancestro deshabilitado bloquea la interacción. Los tres estados de la acción están documentados en [las pruebas](phase-2/TEST_REPORT.md). Para modificar las opciones de Tabs o Dropdown crea otro grupo en lugar de alterar sus botones internos por separado.
