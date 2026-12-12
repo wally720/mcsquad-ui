@@ -8,7 +8,7 @@ Biblioteca gráfica para los mods de MCSquad. La **Fase 1** entrega el núcleo *
 
 Minecraft **26.4** · NeoForge **26.4.0.0-beta** · Java **25** · Gradle **9.2.1**. MCSquad **3.22.0** es la referencia de compatibilidad y no se requiere para arrancar. El núcleo utiliza las API nativas y no incorpora bibliotecas gráficas externas.
 
-- [Descargar el JAR de desarrollo](https://github.com/wally720/mcsquad-ui/releases/download/v0.1.0-alpha.1/mcsquad-ui-0.1.0-alpha.1.jar)
+- [Descargar el JAR de desarrollo](https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.1.0-alpha.1/artifacts/mcsquad-ui-0.1.0-alpha.1.jar)
 - [Arquitectura](docs/ARCHITECTURE.md) · [API y ejemplo](docs/API.md) · [Nueve componentes](docs/COMPONENTS.md)
 - [Pruebas, capturas y límites](docs/phase-1/TEST_REPORT.md) · [Hoja de ruta](docs/ROADMAP.md)
 
