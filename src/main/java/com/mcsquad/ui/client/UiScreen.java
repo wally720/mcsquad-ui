@@ -39,12 +39,26 @@ public class UiScreen extends Screen {
         super.removed();
     }
 
+    protected final class SelectionBox extends EditBox {
+        int anchor;
+
+        SelectionBox(Component hint) {
+            super(UiScreen.this.font, hint);
+        }
+
+        @Override
+        public void setHighlightPos(int pos) {
+            super.setHighlightPos(pos);
+            anchor = Math.clamp(pos, 0, getValue().length());
+        }
+    }
+
     protected EditBox editor(Node n) {
         return editors.computeIfAbsent(
                 n,
                 field -> {
                     var hint = Component.literal(field.caption());
-                    EditBox box = new EditBox(font, hint);
+                    EditBox box = new SelectionBox(hint);
                     box.setBordered(false);
                     box.setTextShadow(false);
                     box.setHint(hint.copy().withColor(0xacbed9));
@@ -96,7 +110,7 @@ public class UiScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
         EditBox box = active();
-        return scene.drag(e.x()) || box != null && box.mouseDragged(e, dx, dy);
+        return scene.drag(e.x(), e.y()) || box != null && box.mouseDragged(e, dx, dy);
     }
 
     @Override

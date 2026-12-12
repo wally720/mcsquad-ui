@@ -23,6 +23,12 @@ final class Layout {
                         w,
                         h);
         n.clip = clip.intersect(n.box);
+        if (n.factory != null) {
+            Box inner = n.box.inset(n.padding);
+            n.window(inner, n.clip.intersect(inner));
+            n.dirty = false;
+            return;
+        }
         if (n.children.isEmpty()) return;
         Box b = n.box.inset(n.padding);
         Box visible = n.clip.intersect(b);

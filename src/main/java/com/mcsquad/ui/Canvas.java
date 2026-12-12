@@ -2,6 +2,11 @@ package com.mcsquad.ui;
 
 /** Backend contract. Colors are straight ARGB. */
 public interface Canvas {
+    default void transformed(Box b, Pose p, Runnable paint) {
+        if (!p.equals(Pose.IDENTITY)) throw new UnsupportedOperationException("Transforms");
+        paint.run();
+    }
+
     void fill(Box box, int color);
 
     void gradient(Box box, int top, int bottom);

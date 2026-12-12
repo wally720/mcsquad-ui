@@ -24,13 +24,15 @@ Las nueve filas anteriores enlazan su validación histórica. El catálogo actua
 |---|---|---|
 | Dialog | `dialog(children...)` | Al añadirlo captura el ámbito de foco. Esc cierra la ventana dinámica y restaura el foco anterior. [Muestra](phase-2/screenshots/materiales.png) |
 | Tabs | `tabs(names, onIndex)` | Botones con un índice seleccionado. El consumidor cambia el contenido. [Tres temas](phase-2/recordings/temas.mp4) |
-| Dropdown | `dropdown(names, onIndex)` | Lista superpuesta, clic o flechas y cierre con Esc. [Menú](phase-2/screenshots/desplegable.png) |
+| Dropdown | `dropdown(names, onIndex)` | Lista superpuesta, clic o flechas y cierre con Esc. [Menú](phase-2/alpha-2/screenshots/menu.png) |
 | Toggle | `toggle(label, initial, onChange)` | Activa y detiene partículas. [Apagado](phase-2/screenshots/compacto-960x720-gui3.png) |
 | Checkbox | `checkbox(label, initial, onChange)` | Selección binaria. Controla el halo y deshabilita el deslizador. [Desmarcado](phase-2/screenshots/deshabilitado.png) |
 | Slider | `slider(initial, onChange)` | Clic y arrastre limitado a 0–1, flechas en pasos de 0,05. [Arrastre](phase-2/screenshots/deslizador.png) |
-| Tooltip | `tooltip(owner, text)` | Visible con foco o puntero sobre el dueño. La composición decide la posición. [Ayuda](phase-2/screenshots/tooltip.png) |
-| Toast | `toast(text)` | Mensaje insertable. El anfitrión determina duración, salida y retirada. [Confirmación](phase-2/screenshots/toast.png) |
+| Tooltip | `tooltip(owner, text)` | Visible con foco o puntero sobre el dueño. Se ancla al control y se limita a la ventana. [Ayuda](phase-2/alpha-2/screenshots/tooltip.png) |
+| Toast | `toast(text)` | Mensaje insertable. El anfitrión determina duración, salida y retirada. [Confirmación](phase-2/alpha-2/screenshots/aviso.png) |
 | CircularProgress | `circularProgress(supplier)` | Arco proporcional, pintado por segmentos en el extractor básico y vectorial en Art. [Anillo](phase-2/screenshots/medieval.png) |
 | ImageButton | `imageButton(id, name, action)` | Control de imagen con foco y activación. La demo usa un emblema de 256². [Emblema](phase-2/screenshots/futurista.png) |
 
 Los pintores consultan `hovered()`, `pressed()`, `focused()`, `selected()` y `disabled()`. Un ancestro deshabilitado bloquea la interacción. Los tres estados de la acción están documentados en [las pruebas](phase-2/TEST_REPORT.md). Para modificar las opciones de Tabs o Dropdown crea otro grupo en lugar de alterar sus botones internos por separado.
+
+En alpha.2, ScrollView admite una [ventana de filas de altura fija](API.md#superficies-retenidas-y-listas-largas). El editor Art usa la métrica de la fuente para [selección](phase-2/alpha-2/screenshots/seleccion.png) y [cursor](phase-2/alpha-2/screenshots/cursor.png). El desplegable expone un pintor de menú y la altura de opción. Los avisos simultáneos se apilan de abajo hacia arriba a partir del anclaje elegido.

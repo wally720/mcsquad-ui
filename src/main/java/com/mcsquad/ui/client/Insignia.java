@@ -73,7 +73,6 @@ final class Insignia {
         } else {
             for (int x = 0; x < w; x += 18) a.fill(new Box(x, 0, 1, h), 0x122dceff);
             for (int y = 0; y < h; y += 18) a.fill(new Box(0, y, w, 1), 0x122dceff);
-            a.fill(new Box(0, (int) (now * 44 % h), w, 1), 0x335adaff);
         }
     }
 

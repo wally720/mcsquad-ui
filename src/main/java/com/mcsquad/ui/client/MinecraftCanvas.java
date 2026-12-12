@@ -26,6 +26,20 @@ public record MinecraftCanvas(
         graphics.blit(Identifier.parse(id), b.x(), b.y(), b.right(), b.bottom(), 0, 1, 0, 1);
     }
 
+    public void transformed(Box b, Pose p, Runnable paint) {
+        var m = graphics.pose();
+        m.pushMatrix();
+        try {
+            m.translate((float) (p.cx(b) + p.dx()), (float) (p.cy(b) + p.dy()));
+            m.rotate((float) p.angle());
+            m.scale((float) p.scale(), (float) p.scale());
+            m.translate((float) -p.cx(b), (float) -p.cy(b));
+            paint.run();
+        } finally {
+            m.popMatrix();
+        }
+    }
+
     public void pushClip(Box b) {
         graphics.enableScissor(b.x(), b.y(), b.right(), b.bottom());
     }

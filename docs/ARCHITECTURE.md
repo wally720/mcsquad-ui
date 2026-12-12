@@ -1,4 +1,4 @@
-# Arquitectura 0.2.0-alpha.1
+# Arquitectura 0.2.0-alpha.2
 
 La plataforma de referencia es Minecraft 26.4 con NeoForge 26.4.0.0-beta, Java 25 y Gradle 9.2.1. MCSquad 3.22.0 se incluye en las pruebas de convivencia, fuera de las dependencias de la biblioteca.
 
@@ -12,13 +12,13 @@ La plataforma de referencia es Minecraft 26.4 con NeoForge 26.4.0.0-beta, Java 2
 
 ## Elección del pipeline
 
-Se revisaron las fuentes parcheadas de `GuiGraphicsExtractor`, `OverlayTexture`, `SamplerCache`, `NativeImage` y `TextureManager` de la plataforma fijada. El extractor resuelve texto nativo, scissor, rectángulos y blits. Para contornos arbitrarios, fuentes vectoriales, máscaras y convolución se eligió Java2D del JDK. Evita introducir otra dependencia gráfica. El coste de la rasterización y transferencia se detalla en [rendimiento](phase-2/PERFORMANCE.md).
+Se revisaron las fuentes parcheadas de `GuiGraphicsExtractor`, `OverlayTexture`, `SamplerCache`, `NativeImage` y `TextureManager` de la plataforma fijada. El extractor resuelve texto nativo, scissor, rectángulos y blits. Para contornos arbitrarios, fuentes vectoriales, máscaras y convolución se eligió Java2D del JDK. Evita introducir otra dependencia gráfica. El coste de la rasterización y transferencia se detalla en [rendimiento](phase-2/alpha-2/PERFORMANCE.md).
 
 - [MinecraftCanvas](../src/main/java/com/mcsquad/ui/client/MinecraftCanvas.java) sigue disponible para el extractor directo. Las esquinas por franjas aplican alfa de cobertura en la frontera.
-- [Art](../src/main/java/com/mcsquad/ui/Art.java) dibuja en ARGB con antialiasing de contornos y texto, composición SrcOver y transformaciones locales. [ArtScreen](../src/main/java/com/mcsquad/ui/client/ArtScreen.java) carga recursos mediante ResourceManager y mantiene cachés por pantalla. La escala de rasterizado llega a 3×. Una escala GUI superior amplía el resultado por interpolación.
+- [Art](../src/main/java/com/mcsquad/ui/Art.java) dibuja en ARGB con antialiasing de contornos y texto, composición SrcOver y transformaciones locales. [ArtScreen](../src/main/java/com/mcsquad/ui/client/ArtScreen.java) carga recursos mediante ResourceManager y mantiene cachés por pantalla. Se rasteriza a la escala GUI efectiva. El evento AddClientReloadListenersEvent registra un oyente que incrementa la generación al recargar. En la siguiente extracción se cierran superficies y se descartan las fuentes, imágenes y derivados anteriores.
 - [Surface](../src/main/java/com/mcsquad/ui/client/Surface.java) mantiene BufferedImage, NativeImage, GpuTexture RGBA8 y su vista. Usa los flags de copia y muestreo empleados por OverlayTexture. En una revisión nueva copia los píxeles, ejecuta writeToGpuTexture y compone con un blit de GuiGraphicsExtractor. Un cambio de tamaño recrea las reservas. Al retirar la pantalla se cierran vista, textura e imagen nativa. El sampler pertenece al caché de Minecraft.
 - La entrada común solo declara el mod. El suscriptor de demo se limita al cliente y requiere una propiedad. El servidor no instancia la superficie.
 
 ## Procedencia y límites
 
-De la [matriz](audit/COMPONENT_MATRIX.md) y [auditoría técnica](audit/TECHNICAL_AUDIT.md) se conservan las cajas compartidas de Instacraft, la separación de estados de SquadButton y la composición con EditBox de Market y Skins. La lista de hijos mixtos tiene su propio recorte. Inventarios, red y lógica de negocio siguen en los consumidores. [Limitaciones](phase-2/LIMITATIONS.md).
+De la [matriz](audit/COMPONENT_MATRIX.md) y [auditoría técnica](audit/TECHNICAL_AUDIT.md) se conservan las cajas compartidas de Instacraft, la separación de estados de SquadButton y la composición con EditBox de Market y Skins. La lista de hijos mixtos tiene su propio recorte. Inventarios, red y lógica de negocio siguen en los consumidores. [Limitaciones](phase-2/alpha-2/TEST_REPORT.md#límites).

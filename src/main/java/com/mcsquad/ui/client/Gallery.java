@@ -19,8 +19,8 @@ final class Gallery {
     private static final String[] NOTES = {
         "Un instante para respirar.", "Un juramento de la luna.", "TRANSMISIÓN ESTABLE"
     };
-    private final Node field = textField("Escribe tu nombre", s -> {});
-    private final Node lights = toggle("Partículas", true, v -> {});
+    final Node field = textField("Escribe tu nombre", s -> {});
+    final Node lights = toggle("Partículas", true, v -> {});
     private final Node check = checkbox("Resplandor", true, this::lightChanged);
 
     private void lightChanged(boolean enabled) {
@@ -29,19 +29,50 @@ final class Gallery {
 
     private double amount = .68;
     private final Node slider = slider(amount, v -> amount = v);
-    private final Node ring = circularProgress(() -> amount);
+    final Node ring = circularProgress(() -> amount);
     private final Node tabs = tabs(List.of("Moderna", "Medieval", "Futurista"), this::switchTo);
-    private final Node icon = imageButton("sigil", "Emblema", this::notifyUser);
+    final Node icon = imageButton("sigil", "Emblema", this::notifyUser);
     private final Node open = button("Vista previa", this::dialog);
-    private final Node panel;
+    final Node panel;
+    final Node tip = tooltip(icon, "Activar emblema").size(94, 18);
+    boolean composed, moving;
+
+    boolean modal() {
+        return overlay != null && overlay.mounted();
+    }
+
+    void reset() {
+        previous = -1;
+        frozen = null;
+        face = null;
+        seal = shade = inlay = frame = null;
+    }
+
+    void background(Art a) {
+        composed = true;
+        draw(a, root, theme);
+        composed = false;
+    }
+
+    void emblem(Art a) {
+        a.pushClip(ring.visible());
+        draw(a, ring, theme);
+        a.transformed(icon.bounds(), icon.pose(), () -> draw(a, icon, theme));
+        a.popClip();
+    }
+
+    void popup(Art a, Node n) {
+        draw(a, n, theme);
+    }
+
     final Node root;
-    private Node message, overlay;
+    Node message, overlay;
     private BufferedImage frozen;
     private Box frozenBounds;
     private double born;
-    int cursor;
-    private int style;
-    private double now, start;
+
+    int style;
+    double now, start;
     private Theme[] themes;
     Theme theme;
     private Font face;
@@ -93,11 +124,39 @@ final class Gallery {
                         5,
                         field.size(0, 22),
                         dropdown(List.of("Aurora", "Eclipse", "Órbita"), i -> notifyUser())
+                                .menu(
+                                        19,
+                                        (canvas, n, t, b, hover) -> {
+                                            Art a = (Art) canvas;
+                                            a.paint(shape(b), rgba(t.card()));
+                                            a.stroke(shape(b), 1, t.edge());
+                                            for (int i = 0; i < n.options().size(); i++) {
+                                                Box line =
+                                                        new Box(
+                                                                b.x() + 2,
+                                                                b.y()
+                                                                        + i
+                                                                                * b.h()
+                                                                                / n.options()
+                                                                                        .size(),
+                                                                b.w() - 4,
+                                                                b.h() / n.options().size());
+                                                if (i == hover)
+                                                    a.paint(shape(line.inset(1)), rgba(t.panel()));
+                                                line(
+                                                        a,
+                                                        line,
+                                                        n.options().get(i),
+                                                        9,
+                                                        i == n.index() ? t.accent() : t.ink(),
+                                                        i == hover);
+                                            }
+                                        })
                                 .size(0, 22),
-                        row(5, lights, check).size(0, 21),
+                        row(7, lights, check).size(0, 21),
                         slider.size(0, 20),
                         open.size(0, 25));
-        Node crest = panel(ring.size(70, 70), icon.size(47, 47));
+        Node crest = panel(ring.size(70, 70), icon.size(42, 42));
         Node hero =
                 card(column(
                                 1,
@@ -118,13 +177,7 @@ final class Gallery {
                                                 .size(0, 12)))
                         .size(438, 234)
                         .padding(11);
-        root =
-                panel(
-                        panel,
-                        tooltip(icon, "Activar emblema")
-                                .size(94, 18)
-                                .anchor(CENTER, START)
-                                .margin(3));
+        root = panel(panel, tip);
         start = clock();
     }
 
@@ -164,6 +217,10 @@ final class Gallery {
     }
 
     private void dialog() {
+        if (message != null) {
+            root.remove(message);
+            message = null;
+        }
         Node popup = Node.dialog().size(280, 194).padding(13);
         overlay = Node.dialog(popup).lifecycle(() -> {}, () -> frozen = null);
         popup.add(
@@ -209,21 +266,29 @@ final class Gallery {
 
     private void notifyUser() {
         if (message != null) root.remove(message);
-        message = toast("Señal recibida").size(126, 24).anchor(CENTER, END).margin(5);
+        message = toast("Señal recibida").size(126, 17).anchor(CENTER, START).margin(1);
         born = clock();
         root.add(message);
     }
 
-    void prepare(Art a, int w, int h) {
+    void prepare(java.util.function.Function<String, Font> fonts) {
         last = now;
         now = clock();
+        double enter = new Motion(start, 2 * theme.effects().seconds(), Motion.OUT).at(now);
+        double zoom = icon.pressed() ? .82 : icon.hovered() ? 1.07 : 1;
+        icon.layeredTransform(
+                new Pose(
+                        0,
+                        0,
+                        zoom * (.65 + .35 * enter),
+                        .06 * Math.sin(now * 2) + (1 - enter) * 1.5));
         if (message != null && now - born > 2.4) {
             root.remove(message);
             message = null;
         }
         if (previous != style) {
             previous = style;
-            face = a.font(theme.font());
+            face = fonts.apply(theme.font());
             seal = Insignia.icon(style, theme);
             Shape path = corners(new Box(20, 20, 216, 216), 16, 16, 16, 16);
             shade = shadow(256, 256, path, theme.effects().shadow(), 0, 4, 12, false);
@@ -271,6 +336,9 @@ final class Gallery {
     }
 
     private void draw(Canvas canvas, Node n, Theme t) {
+        if (!composed
+                && (n == root || n == field || n == ring || n == icon || n == message || n == tip))
+            return;
         Art a = (Art) canvas;
         Box b = n.bounds();
         int x = b.x(), y = b.y(), w = b.w(), h = b.h(), cx = x + w / 2, cy = y + h / 2;
@@ -288,7 +356,7 @@ final class Gallery {
                             ellipse(cx - w * .55, cy - h * .7, w * 1.1, h * 1.4),
                             radial(cx, cy, w * .56f, t.edge(), t.panel() & 0xffffff));
                     Insignia.backdrop(a, b, style, t, now);
-                    if (lights.selected())
+                    if (modal() && lights.selected())
                         Motion.particles(
                                 56,
                                 now,
@@ -365,18 +433,12 @@ final class Gallery {
                         });
             }
             case IMAGE_BUTTON -> {
-                double zoom = n.pressed() ? .82 : n.hovered() ? 1.07 : 1;
-                a.layer(
-                        cx,
-                        cy,
-                        zoom * (.65 + .35 * enter),
-                        .06 * Math.sin(now * 2) + (1 - enter) * 1.5,
-                        enter,
-                        () -> a.image(new Box(-21, -21, 42, 42), seal, true));
+                a.layer(cx, cy, 1, 0, enter, () -> a.image(new Box(-21, -21, 42, 42), seal, true));
             }
             case BUTTON -> {
                 double v = warmth.getOrDefault(n, 0d);
                 v = Motion.mix(v, n.hovered() ? 1 : 0, 1 - Math.exp(-Math.max(0, now - last) * 12));
+                if (Math.abs(v - (n.hovered() ? 1 : 0)) > .003) moving = true;
                 warmth.put(n, v);
                 boolean on = n.selected() || n == open || n.caption().equals("Aceptar");
                 int bg = Motion.color(on ? accent : t.panel(), alt, v * .65);
@@ -390,15 +452,8 @@ final class Gallery {
             case TEXT_FIELD, DROPDOWN -> {
                 a.paint(shape(b.inset(1)), rgba(t.panel()));
                 a.stroke(shape(b.inset(1)), border, n.selected() ? accent : t.edge());
-                String text = n.caption() + "    ▾";
-                if (n == field) {
-                    text = n.value().isEmpty() && !n.focused() ? n.caption() : n.value();
-                    if (n.focused() && (int) (now * 2) % 2 == 0) {
-                        int pos = Math.min(text.length(), cursor);
-                        text = text.substring(0, pos) + "│" + text.substring(pos);
-                    }
-                }
-                line(a, b.inset(3), text, 9, ink, false);
+                if (n == field) a.editor(n, t, face.deriveFont(9f));
+                else line(a, b.inset(3), n.caption() + "    ▾", 9, ink, false);
             }
             case TOGGLE, CHECKBOX -> {
                 int col = n.selected() ? accent : t.edge();
@@ -415,7 +470,8 @@ final class Gallery {
                         a.stroke(mark, 1.2f, col);
                     }
                 }
-                line(a, new Box(x + 19, y, w - 19, h), n.caption(), 8, ink, false);
+                int gap = n == lights ? 24 : 17;
+                line(a, new Box(x + gap, y, w - gap, h), n.caption(), 7.5f, ink, false);
             }
             case SLIDER -> {
                 int trackColor = n.disabled() ? t.edge() : accent;
@@ -446,7 +502,7 @@ final class Gallery {
                                 : 1;
                 a.layer(
                         0,
-                        (1 - opacity) * 7,
+                        -(1 - opacity) * 5,
                         1,
                         0,
                         opacity,

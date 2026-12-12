@@ -41,7 +41,7 @@ public final class Scene implements AutoCloseable {
         n.children.forEach(this::index);
     }
 
-    private void reindex() {
+    void reindex() {
         order.clear();
         modal = null;
         hasFields = false;
@@ -79,14 +79,21 @@ public final class Scene implements AutoCloseable {
     }
 
     private Box menu(Node n) {
-        int h = Math.min(area.h(), n.options.size() * 18);
+        int h = Math.min(area.h(), n.options.size() * n.rowHeight);
+        var top = n.screen(n.box.x(), n.box.y());
+        var bottom = n.screen(n.box.right(), n.box.bottom());
+        int anchor = (int) Math.round(bottom.y());
+        int w = Math.clamp(Math.round(Math.abs(bottom.x() - top.x())), 1, Math.max(1, area.w()));
         return new Box(
-                n.box.x(),
                 Math.clamp(
-                        n.box.bottom() + h <= area.bottom() ? n.box.bottom() : n.box.y() - h,
+                        (int) Math.min(top.x(), bottom.x()),
+                        area.x(),
+                        Math.max(area.x(), area.right() - w)),
+                Math.clamp(
+                        anchor + h <= area.bottom() ? anchor : (int) top.y() - h,
                         area.y(),
                         area.bottom() - h),
-                n.box.w(),
+                w,
                 h);
     }
 
@@ -122,8 +129,12 @@ public final class Scene implements AutoCloseable {
     }
 
     public boolean drag(double x) {
+        return drag(x, capture == null ? 0 : capture.box.y() + capture.box.h() / 2.0);
+    }
+
+    public boolean drag(double x, double y) {
         if (capture == null || capture.kind != SLIDER) return false;
-        capture.slide((x - capture.box.x()) / Math.max(1, capture.box.w()));
+        capture.slide((capture.local(x, y).x() - capture.box.x()) / Math.max(1, capture.box.w()));
         return true;
     }
 
@@ -156,6 +167,28 @@ public final class Scene implements AutoCloseable {
         passes++;
         this.area = area;
         Layout.place(root, area, area);
+        root.dirty = false;
+        int bottom = area.bottom();
+        for (Node n : order.reversed()) {
+            if (n.kind == TOAST) {
+                int top = Math.min(n.box.y(), bottom - n.box.h());
+                n.box = new Box(n.box.x(), top, n.box.w(), n.box.h());
+                n.clip = n.box.intersect(area);
+                bottom = top - 3;
+            }
+            if (n.owner != null) {
+                Box b = n.owner.box;
+                var corner = n.owner.screen(b.right(), b.y());
+                int x = Math.clamp((int) corner.x() + 4, area.x(), area.right() - n.box.w());
+                int y =
+                        Math.clamp(
+                                (int) corner.y() - n.box.h() - 3,
+                                area.y(),
+                                area.bottom() - n.box.h());
+                n.box = new Box(x, y, n.box.w(), n.box.h());
+                n.clip = n.box.intersect(area);
+            }
+        }
     }
 
     public Node focused() {
@@ -164,7 +197,7 @@ public final class Scene implements AutoCloseable {
 
     private Node hit(double x, double y) {
         for (Node n : order.reversed())
-            if ((modal == null || inside(n, modal)) && n.interactive() && n.clip.contains(x, y))
+            if ((modal == null || inside(n, modal)) && n.interactive() && n.contains(x, y))
                 return n;
         return null;
     }
@@ -187,7 +220,7 @@ public final class Scene implements AutoCloseable {
         capture = hit(x, y);
         focus(capture);
         if (capture != null) capture.pressed = true;
-        drag(x);
+        drag(x, y);
         return capture != null;
     }
 
@@ -250,9 +283,36 @@ public final class Scene implements AutoCloseable {
         for (Node n : order.reversed())
             if ((modal == null || inside(n, modal))
                     && n.kind == SCROLL_VIEW
-                    && n.clip.contains(x, y)
+                    && n.contains(x, y)
                     && scroll(n, pixels)) return true;
         return false;
+    }
+
+    private long revision;
+    private int lastMenu = -1;
+    private int lastPass = -1;
+
+    public long revision(double x, double y) {
+        ensure();
+        Node hover = hit(x, y);
+        if (lastPass != passes) {
+            revision++;
+            lastPass = passes;
+        }
+        for (Node n : order) {
+            n.hovered = n == hover;
+            if (n.changed()) revision++;
+        }
+        int row = expanded() ? menuRow(menu(focus), x, y) : -1;
+        if (row != lastMenu) {
+            lastMenu = row;
+            revision++;
+        }
+        return revision;
+    }
+
+    private int menuRow(Box b, double x, double y) {
+        return b.contains(x, y) ? (int) ((y - b.y()) * focus.options.size() / b.h()) : -1;
     }
 
     public void draw(Canvas c, Theme theme, double x, double y) {
@@ -262,6 +322,10 @@ public final class Scene implements AutoCloseable {
         draw(root, c, theme);
         if (expanded()) {
             Box b = menu(focus);
+            if (focus.menuPainter != null) {
+                focus.menuPainter.draw(c, focus, theme, b, menuRow(b, x, y));
+                return;
+            }
             c.frame(b, theme.radius(), theme.edge(), theme.card());
             int count = focus.options.size();
             for (int i = 0; i < count; i++) {
@@ -278,6 +342,12 @@ public final class Scene implements AutoCloseable {
 
     private void draw(Node n, Canvas c, Theme inherited) {
         if (!n.show.getAsBoolean() || n.clip.w() == 0 || n.clip.h() == 0) return;
+        if (!n.pose.equals(Pose.IDENTITY))
+            c.transformed(n.box, n.pose, () -> paint(n, c, inherited));
+        else paint(n, c, inherited);
+    }
+
+    private void paint(Node n, Canvas c, Theme inherited) {
         Theme theme = n.style.apply(inherited);
         c.pushClip(n.clip);
         try {

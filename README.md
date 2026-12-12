@@ -1,16 +1,16 @@
 # MCSquad UI
 
-Biblioteca gráfica de MCSquad para Minecraft **26.4**, NeoForge **26.4.0.0-beta**, Java **25** y Gradle **9.2.1**. La versión **0.2.0-alpha.1** ofrece 19 componentes, árbol dinámico y dos rutas de dibujo. Se probó con MCSquad **3.22.0** como referencia opcional.
+Biblioteca gráfica de MCSquad para Minecraft **26.4**, NeoForge **26.4.0.0-beta**, Java **25** y Gradle **9.2.1**. La versión **0.2.0-alpha.2** ofrece 19 componentes, árbol dinámico y dos rutas de dibujo. Se probó con MCSquad **3.22.0** como referencia opcional.
 
-[Descargar JAR](https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.2.0-alpha.1/artifacts/mcsquad-ui-0.2.0-alpha.1.jar) · [SHA-256](artifacts/SHA256SUMS) · [Pruebas](docs/phase-2/TEST_REPORT.md) · [Capacidades](docs/phase-2/CAPABILITIES.md)
+[Descargar JAR](https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.2.0-alpha.2/artifacts/mcsquad-ui-0.2.0-alpha.2.jar) · [SHA-256](artifacts/SHA256SUMS) · [Pruebas](docs/phase-2/alpha-2/TEST_REPORT.md) · [Capacidades](docs/phase-2/CAPABILITIES.md)
 
 ## Un árbol, tres identidades
 
 | Moderna | Medieval | Futurista |
 |---|---|---|
-| ![Brisa](docs/phase-2/screenshots/moderna.png) | ![El relicario](docs/phase-2/screenshots/medieval.png) | ![Núcleo](docs/phase-2/screenshots/futurista.png) |
+| ![Brisa](docs/phase-2/alpha-2/screenshots/moderna.png) | ![El relicario](docs/phase-2/alpha-2/screenshots/medieval.png) | ![Núcleo](docs/phase-2/alpha-2/screenshots/futurista.png) |
 
-La demo cambia los trazados, materiales, fuentes y emblemas sin perder el estado de los controles. [Transiciones](docs/phase-2/recordings/temas.mp4) · [Diálogo y aviso](docs/phase-2/recordings/confirmacion.mp4) · [Galería](docs/phase-2/screenshots)
+La demo cambia los trazados, materiales, fuentes y emblemas sin perder el estado de los controles. [Transiciones](docs/phase-2/alpha-2/recordings/temas.mp4) · [Emblema y aviso](docs/phase-2/alpha-2/recordings/emblema.mp4) · [Galería](docs/phase-2/alpha-2/screenshots)
 
 ## Probar la alpha
 
@@ -23,7 +23,7 @@ En Windows utiliza `gradlew.bat`. El JAR queda en `build/libs/`. En otro perfil 
 
 Prueba el campo de nombre, las pestañas, el menú y el deslizador. Desmarca Resplandor para bloquear el deslizador. Vista previa abre el panel de materiales. Pulsa el emblema para mostrar una notificación. Tab y Mayús+Tab cambian el foco. Esc cierra el menú, el diálogo o la pantalla. Para comprobar el lado dedicado usa `./gradlew runServer` en un perfil de prueba aislado.
 
-El extractor nativo sigue disponible. La ruta Art utiliza Java2D del JDK y una textura de Minecraft por superficie. El cliente de QA utilizó Vulkan por CPU. Revisa [rendimiento](docs/phase-2/PERFORMANCE.md) y [limitaciones](docs/phase-2/LIMITATIONS.md) antes de integrar esta alpha.
+El extractor nativo sigue disponible. La ruta Art utiliza Java2D del JDK y una textura de Minecraft por superficie. El cliente de QA utilizó Vulkan por CPU. Revisa [rendimiento](docs/phase-2/alpha-2/PERFORMANCE.md) y [limitaciones](docs/phase-2/alpha-2/TEST_REPORT.md#límites) antes de integrar esta alpha.
 
 [Arquitectura](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Componentes](docs/COMPONENTS.md) · [Hoja de ruta](docs/ROADMAP.md) · [Fase 1](docs/phase-1/TEST_REPORT.md)
 

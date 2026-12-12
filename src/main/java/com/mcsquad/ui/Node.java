@@ -77,6 +77,154 @@ public final class Node {
         for (Node child : children) child.parent = this;
     }
 
+    private record Visual(
+            boolean hovered,
+            boolean focused,
+            boolean pressed,
+            boolean selected,
+            boolean disabled,
+            int index,
+            String value,
+            String caption,
+            double fraction,
+            Pose pose,
+            boolean shown) {}
+
+    private Visual lastVisual;
+
+    boolean changed() {
+        var next =
+                new Visual(
+                        hovered,
+                        focused,
+                        pressed,
+                        selected,
+                        disabled(),
+                        index,
+                        value,
+                        caption(),
+                        fraction(),
+                        separate ? Pose.IDENTITY : pose,
+                        show.getAsBoolean());
+        if (next.equals(lastVisual)) return false;
+        lastVisual = next;
+        return true;
+    }
+
+    DoubleToIntFunction textHit;
+
+    public int insertion(double x, double y) {
+        return textHit == null
+                ? value.length()
+                : Math.clamp(textHit.applyAsInt(local(x, y).x()), 0, value.length());
+    }
+
+    int caret, anchor;
+    boolean blink;
+
+    public void selection(int caret, int anchor, boolean blink) {
+        this.caret = Math.clamp(caret, 0, value.length());
+        this.anchor = Math.clamp(anchor, 0, value.length());
+        this.blink = blink;
+    }
+
+    public int caret() {
+        return caret;
+    }
+
+    public int anchor() {
+        return anchor;
+    }
+
+    private boolean separate;
+
+    /** For transforms animated on a separate surface whose owner schedules its redraw. */
+    public Node layeredTransform(Pose p) {
+        separate = true;
+        return transform(p);
+    }
+
+    public Pose pose() {
+        return pose;
+    }
+
+    Pose pose = Pose.IDENTITY;
+
+    public Node transform(Pose p) {
+        pose = Objects.requireNonNull(p);
+        return this;
+    }
+
+    public Pose.Point screen(double x, double y) {
+        var p = pose.forward(box, x, y);
+        return parent == null ? p : parent.screen(p.x(), p.y());
+    }
+
+    public Pose.Point local(double x, double y) {
+        if (parent != null) {
+            var point = parent.local(x, y);
+            x = point.x();
+            y = point.y();
+        }
+        return pose.inverse(box, x, y);
+    }
+
+    boolean contains(double x, double y) {
+        var p = local(x, y);
+        return clip.contains(p.x(), p.y()) && (parent == null || parent.contains(x, y));
+    }
+
+    public interface MenuPainter {
+        void draw(Canvas c, Node owner, Theme theme, Box bounds, int hover);
+    }
+
+    MenuPainter menuPainter;
+    int rowHeight = 18;
+
+    public Node menu(int height, MenuPainter painter) {
+        if (kind != Kind.DROPDOWN || height < 1) throw new IllegalArgumentException();
+        rowHeight = height;
+        menuPainter = painter;
+        return invalidate();
+    }
+
+    IntFunction<Node> factory;
+    int total, extent, first;
+
+    public static Node virtualList(int count, int rowHeight, IntFunction<Node> factory) {
+        if (count < 0 || rowHeight <= 0 || (long) count * rowHeight > Integer.MAX_VALUE)
+            throw new IllegalArgumentException();
+        Node n = scrollView(0);
+        n.total = count;
+        n.extent = rowHeight;
+        n.factory = Objects.requireNonNull(factory);
+        return n;
+    }
+
+    void window(Box b, Box clip) {
+        limit = Math.max(0, total * extent - b.h());
+        offset = Math.min(offset, limit);
+        int begin = offset / extent, end = Math.min(total, Math.ceilDiv(offset + b.h(), extent));
+        while (!items.isEmpty() && (first < begin || first >= end)) {
+            remove(items.getFirst());
+            first++;
+        }
+        while (!items.isEmpty() && first + items.size() > end) remove(items.getLast());
+        if (items.isEmpty()) first = begin;
+        while (first > begin) {
+            Node child = factory.apply(--first);
+            add(child);
+            items.addFirst(items.removeLast());
+        }
+        while (first + items.size() < end) add(factory.apply(first + items.size()));
+        if (scene != null) scene.reindex();
+        for (int i = 0; i < items.size(); i++)
+            Layout.place(
+                    items.get(i),
+                    new Box(b.x(), b.y() + (first + i) * extent - offset, b.w(), extent),
+                    clip);
+    }
+
     public static Node row(int gap, Node... items) {
         return new Node(Kind.ROW, items).gap(gap);
     }
@@ -176,12 +324,12 @@ public final class Node {
 
     public Node paint(Painter p) {
         painter = p;
-        return this;
+        return invalidate();
     }
 
     public Node style(UnaryOperator<Theme> s) {
         style = s;
-        return this;
+        return invalidate();
     }
 
     public Node lifecycle(Runnable enter, Runnable exit) {
@@ -255,7 +403,7 @@ public final class Node {
         if (items.remove(c)) {
             if (scene != null) scene.detach(c);
             c.parent = null;
-            if (items.isEmpty()) offset = limit = 0;
+            if (items.isEmpty() && factory == null) offset = limit = 0;
         }
         return invalidate();
     }
@@ -311,10 +459,12 @@ public final class Node {
 
     public static Node tooltip(Node owner, String s) {
         Node n = new Node(Kind.TOOLTIP).caption(s);
-        n.show = () -> owner.hovered() || owner.focused();
+        n.owner = owner;
+        n.show = () -> owner.mounted() && (owner.hovered() || owner.focused());
         return n;
     }
 
+    Node owner;
     BooleanSupplier show = () -> true;
 
     public static Node imageButton(String id, String name, Runnable run) {

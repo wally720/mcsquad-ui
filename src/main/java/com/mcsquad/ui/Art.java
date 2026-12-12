@@ -121,6 +121,19 @@ public final class Art implements Canvas, AutoCloseable {
         }
     }
 
+    public void transformed(Box b, Pose p, Runnable paint) {
+        var old = g.getTransform();
+        try {
+            g.translate(p.cx(b) + p.dx(), p.cy(b) + p.dy());
+            g.rotate(p.angle());
+            g.scale(p.scale(), p.scale());
+            g.translate(-p.cx(b), -p.cy(b));
+            paint.run();
+        } finally {
+            g.setTransform(old);
+        }
+    }
+
     public void pushClip(Box b) {
         clips.push(g.getClip());
         g.clipRect(b.x(), b.y(), b.w(), b.h());
@@ -354,11 +367,50 @@ public final class Art implements Canvas, AutoCloseable {
     }
 
     public void editor(Node n, Theme t) {
-        text(
-                n.bounds().inset(3),
-                n.value().isEmpty() ? n.caption() : n.value(),
-                t.font(),
-                t.ink(),
-                t.scale());
+        editor(n, t, font(t.font()).deriveFont(9f * t.scale()));
+    }
+
+    public void editor(Node n, Theme t, Font face) {
+        Box b = n.bounds().inset(5);
+        pushClip(b);
+        try {
+            String value = n.value();
+            String text = value.isEmpty() && !n.focused() ? n.caption() : value;
+            var layout =
+                    new java.awt.font.TextLayout(
+                            text.isEmpty() ? " " : text, face, g.getFontRenderContext());
+            int cursor = Math.min(n.caret, text.length()),
+                    anchor = Math.min(n.anchor, text.length());
+            float caret = layout.getCaretInfo(java.awt.font.TextHitInfo.leading(cursor))[0];
+            float x;
+            if (layout.getAdvance() <= b.w()) x = b.x() + (b.w() - layout.getAdvance()) / 2;
+            else
+                x =
+                        b.x()
+                                + Math.max(
+                                        b.w() - layout.getAdvance() - 1,
+                                        Math.min(0, b.w() - caret - 1));
+            float y = b.y() + (b.h() + layout.getAscent() - layout.getDescent()) / 2;
+            if (n.focused() && anchor != cursor)
+                paint(
+                        AffineTransform.getTranslateInstance(x, y)
+                                .createTransformedShape(
+                                        layout.getLogicalHighlightShape(cursor, anchor)),
+                        rgba((t.accent() & 0xffffff) | 0x66000000));
+            n.textHit = px -> layout.hitTestChar((float) px - x, 0).getInsertionIndex();
+            g.setColor(rgba(t.ink()));
+            layout.draw(g, x, y);
+            if (n.focused() && n.blink)
+                stroke(
+                        new Line2D.Float(
+                                x + caret,
+                                y - layout.getAscent(),
+                                x + caret,
+                                y + layout.getDescent()),
+                        .7f,
+                        t.ink());
+        } finally {
+            popClip();
+        }
     }
 }

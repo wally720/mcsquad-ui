@@ -19,6 +19,23 @@ public final class Surface implements AutoCloseable {
     private GpuTexture texture;
     private GpuTextureView view;
     private long stamp;
+    private int[] row;
+    private java.nio.IntBuffer buffer;
+    private boolean valid;
+
+    void blit(
+            GuiGraphicsExtractor g,
+            Box b,
+            boolean linear,
+            float u,
+            float v,
+            float endU,
+            float endV) {
+        var sampler =
+                RenderSystem.getSamplerCache()
+                        .getClampToEdge(linear ? FilterMode.LINEAR : FilterMode.NEAREST);
+        g.blit(view, sampler, b.x(), b.y(), b.right(), b.bottom(), u, endU, v, endV);
+    }
 
     public void draw(
             GuiGraphicsExtractor g,
@@ -27,6 +44,11 @@ public final class Surface implements AutoCloseable {
             long revision,
             boolean linear,
             Consumer<BufferedImage> render) {
+        update(b, scale, revision, render);
+        if (b.w() > 0 && b.h() > 0) blit(g, b, linear, 0, 0, 1, 1);
+    }
+
+    void update(Box b, int scale, long revision, Consumer<BufferedImage> render) {
         int w = b.w() * scale, h = b.h() * scale;
         if (w <= 0 || h <= 0) return;
         var device = RenderSystem.getDevice();
@@ -38,22 +60,33 @@ public final class Surface implements AutoCloseable {
             texture =
                     device.createTexture(() -> "MCSquad UI", 5, GpuFormat.RGBA8_UNORM, w, h, 1, 1);
             view = device.createTextureView(texture);
+            Metrics.live++;
+            row = new int[w];
+            buffer = pixels.getPixelBytes().order(java.nio.ByteOrder.LITTLE_ENDIAN).asIntBuffer();
         }
-        if (resize || revision != stamp) {
+        if (!valid || revision != stamp) {
+            Metrics.invalidations++;
+            long start = System.nanoTime();
             render.accept(image);
-            int[] data = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
-            for (int y = 0, i = 0; y < h; y++)
-                for (int x = 0; x < w; x++) pixels.setPixel(x, y, data[i++]);
+            Metrics.raster += System.nanoTime() - start;
+            Metrics.paints++;
+            start = System.nanoTime();
+            Pixels.pack(((DataBufferInt) image.getRaster().getDataBuffer()).getData(), row, buffer);
+            Metrics.copy += System.nanoTime() - start;
+            start = System.nanoTime();
             pixels.writeToGpuTexture(device.createCommandEncoder(), texture);
+            Metrics.submit += System.nanoTime() - start;
+            Metrics.bytes += 4L * w * h;
             stamp = revision;
+            valid = true;
         }
-        var sampler =
-                RenderSystem.getSamplerCache()
-                        .getClampToEdge(linear ? FilterMode.LINEAR : FilterMode.NEAREST);
-        g.blit(view, sampler, b.x(), b.y(), b.right(), b.bottom(), 0, 1, 0, 1);
     }
 
     public void close() {
+        valid = false;
+        row = null;
+        buffer = null;
+        if (view != null) Metrics.live--;
         if (view != null) view.close();
         if (texture != null) texture.close();
         if (pixels != null) pixels.close();

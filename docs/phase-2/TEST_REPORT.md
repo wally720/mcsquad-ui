@@ -1,5 +1,7 @@
 # Fase 2 · Pruebas de 0.2.0-alpha.1
 
+> Corrección de evidencia. Las imágenes moderna-gui4.png y tooltip.png se sustituyeron con capturas verificadas de [alpha.2](alpha-2/TEST_REPORT.md). Los archivos de alpha.1 se conservan en su etiqueta histórica.
+
 **28 pruebas JUnit aprobadas**, 0 fallos y 0 omitidas. El JAR de cliente y el resultado de la última compilación limpia tienen el mismo SHA-256. Se verificó convivencia con MCSquad 3.22.0. La validación artística se limita a las vistas de esta entrega.
 
 [Resultados JUnit](junit.xml) · [Extractos de ejecución](execution.txt) · [Capacidades](CAPABILITIES.md) · [Rendimiento](PERFORMANCE.md) · [Límites](LIMITATIONS.md)

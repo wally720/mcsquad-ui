@@ -1,6 +1,6 @@
 # API de desarrollo
 
-Añade el JAR de la alpha a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-0.2.0-alpha.1.jar')`. Mantén la apertura de pantallas en el hilo cliente.
+Añade el JAR de la alpha a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-0.2.0-alpha.2.jar')`. Mantén la apertura de pantallas en el hilo cliente.
 
 ```java
 import com.mcsquad.ui.*;
@@ -86,4 +86,21 @@ Node banner = panel().paint((canvas, n, theme) -> {
 - `Art.circle`, `ellipse`, `arc`, `corners` y cualquier `java.awt.Shape` aceptan relleno o contorno. Los ángulos de arco van en grados. `layer(x,y,scale,radians,opacity,draw)` usa radianes, escala uniforme y alfa por primitiva. Solo afecta al dibujo.
 - `image` y `nine` permiten elegir bilineal o vecino más próximo. `nine` recibe bordes de origen y destino. `mask`, `blur`, `shadow` y `backdrop` operan en píxeles de imagen. Reutiliza los resultados mientras el contenido permanezca estable. El desenfoque de fondo solo lee la superficie propia.
 - `Motion(start,seconds,curve).at(now)` entrega una fracción basada en segundos. Usa `Motion.mix`, `color` y `particles` para animar propiedades. Para la salida conserva el nodo hasta que termine la transición. [Ejemplo funcional](../src/main/java/com/mcsquad/ui/client/Gallery.java).
-- `Surface.draw` omite la subida cuando coinciden tamaño y revisión. ArtScreen cambia de revisión en cada extracción por defecto. Una vista estática puede sobrescribir `revision()` e incrementarla al cambiar cualquier valor, hover, foco, tamaño o recurso. El consumidor que cree directamente una Surface debe cerrarla.
+
+## Superficies retenidas y listas largas
+
+`ArtScreen` consulta `scene.revision(x,y)` antes de dibujar. El texto y el progreso suministrados por funciones deben ser puros. Si un pintor depende de datos externos que el árbol no observa, llama a `node.invalidate()` al cambiarlos. Una animación independiente puede usar `layer(surface,g,bounds,revision,paint)` en una subclase de ArtScreen. El pintor recibe coordenadas globales. La superficie solo se actualiza si cambia su tamaño físico o su revisión. Incluye la posición en la revisión si afecta al contenido. Cierra las superficies propias en `resetResources()` y llama a la implementación padre.
+
+```java
+Node list = Node.virtualList(100_000, 20, i ->
+    Node.label("Entrada " + i).size(0, 20)
+).size(180, 120);
+Node action = Node.button("Abrir", this::open)
+    .transform(new Pose(12, 0, 1.1, Math.PI / 12));
+```
+
+La lista materializa filas de altura fija, sin huecos. Guarda la selección persistente y los datos fuera de la fábrica. Al salir de la ventana se desmonta la fila y se libera su foco. Tab recorre las filas montadas. Usa la rueda para cambiar la ventana.
+
+`Pose` aplica traslación, escala positiva uniforme y giro sobre el centro. `local` y `screen` convierten puntos. `layeredTransform` reserva la invalidación para el propietario de una capa animada independiente. No lo uses si el nodo se pinta en la superficie estática. Las operaciones directas sobre Graphics2D siguen siendo decorativas.
+
+`dropdown(...).paint(...).menu(19, (canvas, owner, theme, bounds, hover) -> { ... })` permite dibujar el control cerrado y el menú completo con pintores distintos. El último argumento vale −1 fuera de las opciones. El índice elegido se obtiene con `owner.index()`. Consulta [Gallery](../src/main/java/com/mcsquad/ui/client/Gallery.java) para el ejemplo con tres temas.
