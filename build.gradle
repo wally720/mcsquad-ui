@@ -1,0 +1,39 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+group = 'com.mcsquad'
+version = '0.1.0-alpha.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = '26.4.0.0-beta'
+    runs {
+        client {
+            client()
+            gameDirectory = file('run/client')
+            systemProperty 'mcsquad.ui.demo', 'true'
+            programArguments.addAll '--width', '1920', '--height', '1080'
+        }
+        server {
+            server()
+            gameDirectory = file('run/server')
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        mcsquad_ui { sourceSet sourceSets.main }
+    }
+}
+
+repositories { mavenCentral() }
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+test { useJUnitPlatform() }
+
+tasks.named('runServer', JavaExec) {
+    standardInput = System.in
+}

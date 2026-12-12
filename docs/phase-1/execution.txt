@@ -1,0 +1,27 @@
+--- final ---
+BUILD SUCCESSFUL in 5s
+7 actionable tasks: 7 executed
+--- qa3 ---
+		MCSquad 3.22.0 (mcsquad)
+		MCSquad UI 0.1.0-alpha.1 (mcsquad_ui)
+		Minecraft 26.4 (minecraft)
+		NeoForge 26.4.0.0-beta (neoforge)
+[21:38:30] [Render thread/INFO] [minecraft/Minecraft]: Using graphics backend Vulkan, using drivers: 1.4.305 llvmpipe Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)
+[21:39:22] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+--- qa4 ---
+		MCSquad 3.22.0 (mcsquad)
+		MCSquad UI 0.1.0-alpha.1 (mcsquad_ui)
+		Minecraft 26.4 (minecraft)
+		NeoForge 26.4.0.0-beta (neoforge)
+[21:37:24] [Render thread/INFO] [minecraft/Minecraft]: Using graphics backend Vulkan, using drivers: 1.4.305 llvmpipe Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)
+[21:38:13] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+--- server2 ---
+		MCSquad 3.22.0 (mcsquad)
+		MCSquad UI 0.1.0-alpha.1 (mcsquad_ui)
+		Minecraft 26.4 (minecraft)
+		NeoForge 26.4.0.0-beta (neoforge)
+[21:37:27] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on 127.0.0.1:0
+[21:37:27] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.314s)! For help, type "help"
+[21:37:28] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: There are 0 of a max of 20 players online:
+[21:37:30] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+BUILD SUCCESSFUL in 31s

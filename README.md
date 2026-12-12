@@ -1,18 +1,25 @@
 # MCSquad UI
 
-MCSquad UI es el proyecto de una librería gráfica compartida para los mods del ecosistema MCSquad. Su plataforma objetivo es Minecraft 26.4 con NeoForge y Java 25. La propuesta parte de las API nativas del juego y de la infraestructura ya existente en los mods.
+Biblioteca gráfica para los mods de MCSquad. La **Fase 1** entrega el núcleo **0.1.0-alpha.1** para desarrollo y revisión. Los principios son libertad artística, reutilización tecnológica y cero regresiones visuales como objetivo de migración.
 
-## Propósito
+![Observatorio dentro de Minecraft](docs/phase-1/screenshots/base-1920x1080-gui3.png)
 
-- **MCSquad UI** reunirá componentes, distribución, eventos y renderizado reutilizables.
-- **MCSquad Design System** abarcará temas, estilos, texturas y recursos de identidad visual.
-- **MCSquad UI Studio** servirá como catálogo interactivo y entorno de validación visual dentro de Minecraft.
+## Probar el núcleo
 
-Los principios del proyecto son libertad artística, reutilización tecnológica y cero regresiones visuales durante la migración. Cada mod podrá conservar su identidad y combinar componentes compartidos con interfaces nativas.
+Minecraft **26.4** · NeoForge **26.4.0.0-beta** · Java **25** · Gradle **9.2.1**. MCSquad **3.22.0** es la referencia de compatibilidad y no se requiere para arrancar. El núcleo utiliza las API nativas y no incorpora bibliotecas gráficas externas.
 
-## Estado
+- [Descargar el JAR de desarrollo](https://github.com/wally720/mcsquad-ui/releases/download/v0.1.0-alpha.1/mcsquad-ui-0.1.0-alpha.1.jar)
+- [Arquitectura](docs/ARCHITECTURE.md) · [API y ejemplo](docs/API.md) · [Nueve componentes](docs/COMPONENTS.md)
+- [Pruebas, capturas y límites](docs/phase-1/TEST_REPORT.md) · [Hoja de ruta](docs/ROADMAP.md)
 
-La Fase 0 se entregó y está pendiente de revisión y aprobación. La auditoría incluye 301 entradas de inventario, 198 capturas de Minecraft incorporadas al informe y 91 clasificaciones visuales. El reporte de pruebas registra la cobertura pendiente. La arquitectura es preliminar y el desarrollo de la librería aún no ha empezado.
+```sh
+./gradlew clean build
+./gradlew runClient
+```
+
+El JAR queda en `build/libs/`. En Windows utiliza `gradlew.bat`. El cliente de desarrollo abre **Observatorio** una vez al llegar al título. Con el JAR instalado en otro perfil de prueba, añade `-Dmcsquad.ui.demo=true` a la JVM para abrirlo. Sin esa propiedad la demo permanece inactiva. Prueba Cargar, la brújula, Tab, Mayús+Tab, el campo de texto y la rueda sobre los canales. Esc vuelve al título. Para comprobar el lado dedicado usa `./gradlew runServer` en un entorno local aislado.
+
+Los temas y pintores permiten variar la identidad por mod y pantalla. La demo es un entorno mínimo de validación. No se han migrado pantallas productivas ni desarrollado UI Studio. La auditoría histórica permanece pendiente de revisión.
 
 ## Auditoría de la Fase 0
 
