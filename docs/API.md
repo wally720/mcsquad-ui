@@ -2,7 +2,7 @@
 
 [Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-3/TEST_REPORT.md) · [Capacidades](phase-3/CAPABILITIES.md)
 
-Añade el JAR de la alpha a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-0.3.0-alpha.3.jar')`. Mantén la apertura de pantallas en el hilo cliente.
+Añade el JAR de la alpha a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-0.3.0-alpha.4.jar')`. Mantén la apertura de pantallas en el hilo cliente.
 
 ```java
 import com.mcsquad.ui.*;
@@ -107,7 +107,7 @@ La lista materializa filas de altura fija, sin huecos. Guarda la selección pers
 
 `dropdown(...).paint(...).menu(19, (canvas, owner, theme, bounds, hover) -> { ... })` permite dibujar el control cerrado y el menú completo con pintores distintos. El último argumento vale −1 fuera de las opciones. El índice elegido se obtiene con `owner.index()`. Consulta [Gallery](../src/main/java/com/mcsquad/ui/client/Gallery.java) para el ejemplo con tres temas.
 
-## Composición híbrida en 0.3.0-alpha.3
+## Composición híbrida en 0.3.0-alpha.4
 
 | Propietario | Punto de extensión | Invalidación |
 |---|---|---|
@@ -132,10 +132,16 @@ animate admite 1–240 intervalos por segundo. Para cambios discretos usa draw c
 
 ### Exposición del visor
 
-Minecraft 26.4 fija luz completa en GuiGraphicsExtractor.entity. Viewport.render restaura el valor solicitado en el estado encolado. Algunos pases siguen sin mostrar diferencias. Para atenuar de forma explícita llama después a `view.exposure(g, .62f)`. Acepta factores de 0 (negro) a 1 (sin cambio). Usa una nueva capa de composición nativa y oscurece también el fondo dentro de la caja. Dibuja las etiquetas después. No cambia la iluminación del mundo.
+Viewport.render utiliza un pase PictureInPicture registrado en NeoForge. El último parámetro booleano selecciona ENTITY_IN_UI (false) o ITEMS_3D (true). Ambos afectan las normales del modelo antes de componer su textura transparente. packedLight se aplica al estado de la entidad. Los materiales emisivos o con luz fija pueden ignorarlo. La llamada independiente view.exposure(g, factor) sigue disponible para atenuar toda la caja, incluido el fondo. El control Luz de Studio solo selecciona el pase de luz.
 
 ### Presupuesto y tráfico de texturas
 
 La densidad solicitada sigue la escala GUI. Layers conserva un octavo de los píxeles disponibles como margen para capas posteriores y, si hace falta, reduce proporcionalmente la textura de la capa actual. El área lógica y el hit testing permanecen estables. La densidad se recalcula al cambiar el presupuesto, la secuencia o las dimensiones. Evita presupuestos que no permitan al menos una representación legible. Con menos de 12 bytes disponibles ni siquiera cabe un píxel en las tres copias. En ese caso se muestra un aviso nativo en el área y se reintenta al siguiente cuadro. El atlas auxiliar puede quedar desactivado. El presupuesto no es un límite de memoria del proceso.
 
 Surface compara los canales ya convertidos con el búfer nativo anterior para imágenes retenidas de 65 536 píxeles en adelante. Al invalidar una superficie, Art todavía rasteriza el área del pintor. Se envían únicamente las franjas horizontales de 64 filas que contengan algún cambio. La primera presentación, cambios de tamaño y recarga requieren una carga inicial. Delimita las capas pequeñas que se actualizan con frecuencia.
+
+### Decoración de inventarios
+
+Sobrescribe `details()` en NativeMenuScreen con una instancia de `NativeMenuScreen.Details`. El valor predeterminado null conserva cantidades y tooltips nativos. El contrato permite elegir el área con tooltipBox, pintar con tooltip y dibujar la cantidad mediante quantity. El pintor recibe coordenadas GUI absolutas. Declara un cuadro que incluya los márgenes de sombras. Los datos dinámicos externos requieren actualizar artworkRevision. En el ejemplo [ArtDirection](../src/main/java/com/mcsquad/ui/client/ArtDirection.java) se usan fuentes TTF y OTF, iconografía y distintas geometrías.
+
+SlotSkin controla también el resaltado y recibe el estado de puntero, foco de teclado o selección de reparto. El contorno visual y la región rectangular de interacción son independientes. Conserva la navegación y las operaciones nativas. El texto de la cantidad incluye la previsualización de reparto. Para mostrar ayuda con un objeto en el cursor se respeta la política nativa. Los componentes de tooltip no textuales requieren dibujo propio o mantener la ruta nativa.

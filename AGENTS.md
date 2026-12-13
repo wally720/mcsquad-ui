@@ -15,7 +15,7 @@
 - Verifica el botón normal, hover y pulsado en la misma región. `VisualRegressionTest` lee PNG reales de Fase 2. Si cambian coordenadas de referencia documenta la nueva región.
 - Distingue mediciones de CPU, trazas del cliente, pruebas sin juego y evaluación visual. Identifica GPU, backend, escala efectiva y JAR probado. Evita prometer rendimiento de producción a partir de llvmpipe.
 
-## Fase 3 · 0.3.0-alpha.3
+## Fase 3 · 0.3.0-alpha.4
 
 - Studio es opcional. Conserva el acceso de desarrollo por propiedad y las suscripciones restringidas al cliente. Prueba F7–F10 en un mundo aislado.
 - Mantén el identificador de versión en Gradle. Ejecuta publish para el Maven local y comprueba el consumidor con un build independiente.
@@ -24,3 +24,4 @@
 - Prefiere still y animate en superficies pequeñas. Evita relojes como revisión de una pantalla completa. Prueba limited(), recarga, salida y cambio de escala. Libera HUD también en desconexión.
 - Repite la prueba con dos clientes aislados y el consumidor Maven. Nunca actives studio.consumer.qa en producción. Conserva las evidencias de docs/phase-3/alpha-2 y diferencia resultados de software y GPU física.
 - Para alpha.3 ejecuta las pruebas contra el JAR con el script de docs/phase-3/alpha-3/qa. Compara medianas y p95 bajo condiciones equivalentes. Separa coste de extracción, rasterización, envío y tiempo de fotograma. No interpretes exposure como una luz de escena. Comprueba la recuperación de densidad con el mismo diseño y conserva las tres identidades.
+- Para alpha.4 usa docs/phase-3/alpha-4/qa/binary.gradle con el JAR de artifacts. Revisa los PNG de referencia si cambia el encuadre. Compara el mismo modelo pausado y el mismo fondo. Conserva SlotWidget y la autoridad del menú. La GPU física y la prueba de dos horas quedan para certificación de producción.

@@ -42,6 +42,12 @@ public record Viewport(Box area, float zoom, float yaw, float pitch, int backgro
             Entity subject,
             net.minecraft.world.entity.player.PlayerSkin skin,
             int packedLight) {
+        render(g, subject, skin, packedLight, false);
+    }
+
+    public void render(GuiGraphicsExtractor g, Entity subject,
+            net.minecraft.world.entity.player.PlayerSkin skin, int packedLight, boolean sideLight) {
+        if (area.w() == 0 || area.h() == 0) return;
         var state =
                 Minecraft.getInstance()
                         .getEntityRenderDispatcher()
@@ -57,6 +63,8 @@ public record Viewport(Box area, float zoom, float yaw, float pitch, int backgro
                         instanceof
                         net.minecraft.client.renderer.entity.state.AvatarRenderState avatar)
             avatar.skin = skin;
+        state.nameTag = null;
+        state.nameTagAttachment = null;
         state.shadowPieces.clear();
         state.outlineColor = 0;
         if (state instanceof LivingEntityRenderState living) {
@@ -65,17 +73,16 @@ public record Viewport(Box area, float zoom, float yaw, float pitch, int backgro
         }
         if (background != 0) g.fill(area.x(), area.y(), area.right(), area.bottom(), background);
         var tilt = new Quaternionf().rotateX(pitch);
-        g.entity(
+        state.lightCoords = packedLight < 0 ? 0xf000f0 : packedLight;
+        var model = new net.minecraft.client.renderer.state.gui.pip.GuiEntityRenderState(
                 state,
-                zoom,
                 new Vector3f(0, state.boundingBoxHeight / 2, 0),
                 new Quaternionf().rotateZ((float) java.lang.Math.PI).mul(tilt).rotateY(yaw),
                 tilt,
                 area.x(),
                 area.y(),
                 area.right(),
-                area.bottom());
-        // 26.4 entity() sets full brightness before queuing this same state by reference.
-        if (packedLight >= 0) state.lightCoords = packedLight;
+                area.bottom(), zoom, g.peekScissorStack());
+        g.submitPictureInPictureRenderState(new ModelPass.State(model, sideLight));
     }
 }

@@ -1,19 +1,19 @@
 # MCSquad UI
 
-Biblioteca gráfica de MCSquad para Minecraft **26.4**, NeoForge **26.4.0.0-beta**, Java **25** y Gradle **9.2.1**. La versión **0.3.0-alpha.3** ofrece 19 componentes, árbol dinámico y dos rutas de dibujo. Se probó con MCSquad **3.22.0** como referencia opcional.
+Biblioteca gráfica de MCSquad para Minecraft **26.4**, NeoForge **26.4.0.0-beta**, Java **25** y Gradle **9.2.1**. La versión **0.3.0-alpha.4** ofrece 19 componentes, árbol dinámico y dos rutas de dibujo. Se probó con MCSquad **3.22.0** como referencia opcional.
 
-[Descargar JAR](https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.3.0-alpha.3/artifacts/mcsquad-ui-0.3.0-alpha.3.jar) · [SHA-256](artifacts/SHA256SUMS) · [Pruebas](docs/phase-3/alpha-3/TEST_REPORT.md) · [Capacidades](docs/phase-3/CAPABILITIES.md)
-**Fase 3 pendiente de aprobación.** F8 abre sucesivamente Brisa, El relicario y Núcleo. F9 alterna la visibilidad y cambia el diseño en cada activación. [Capturas](docs/phase-3/alpha-3/screenshots) · [Mediciones](docs/phase-3/alpha-3/metrics)
+[Descargar JAR](https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.3.0-alpha.4/artifacts/mcsquad-ui-0.3.0-alpha.4.jar) · [SHA-256](artifacts/SHA256SUMS) · [Pruebas](docs/phase-3/alpha-4/TEST_REPORT.md) · [Capacidades](docs/phase-3/CAPABILITIES.md)
+**Fase 3 pendiente de aprobación.** F8 abre sucesivamente Brisa, El relicario y Núcleo. F9 alterna la visibilidad y cambia el diseño en cada activación. [Capturas](docs/phase-3/alpha-4/screenshots) · [Comparaciones](docs/phase-3/alpha-4/TEST_REPORT.md)
 
 ## UI Studio
 
-[Integrar con Maven](docs/INTEGRATION.md) · [Consumidor independiente](examples/consumer) · [Laboratorios y pruebas](docs/phase-3/alpha-3/TEST_REPORT.md) · [Rendimiento](docs/phase-3/alpha-3/PERFORMANCE.md)
+[Integrar con Maven](docs/INTEGRATION.md) · [Consumidor independiente](examples/consumer) · [Laboratorios y pruebas](docs/phase-3/alpha-4/TEST_REPORT.md) · [Rendimiento](docs/phase-3/alpha-3/PERFORMANCE.md)
 
 Studio permanece apagado en el JAR distribuido. Actívalo con `-Dmcsquad.ui.studio=true` o usa la tarea runClient de desarrollo. En un mundo local pulsa **F7** para el catálogo, **F8** para inventario de supervivencia, **F9** para alternar HUD y **F10** para exportar studio.csv al directorio de trabajo. F7 requiere que no haya otra pantalla abierta.
 
 | Componentes | Visor 3D |
 |---|---|
-| ![Studio](docs/phase-3/screenshots/componentes.png) | ![Jugador](docs/phase-3/screenshots/jugador.png) |
+| ![Studio](docs/phase-3/alpha-4/screenshots/studio.png) | ![Equipo](docs/phase-3/alpha-4/screenshots/lateral.png) |
 
 ## Un árbol, tres identidades
 
@@ -34,7 +34,7 @@ En Windows utiliza `gradlew.bat`. El JAR queda en `build/libs/`. Para abrir auto
 
 Prueba el campo de nombre, las pestañas, el menú y el deslizador. Desmarca Resplandor para bloquear el deslizador. Vista previa abre el panel de materiales. Pulsa el emblema para mostrar una notificación. Tab y Mayús+Tab cambian el foco. Esc cierra el menú, el diálogo o la pantalla. Para comprobar el lado dedicado usa `./gradlew runServer` en un perfil de prueba aislado.
 
-El extractor nativo sigue disponible. La ruta Art utiliza Java2D del JDK y una textura de Minecraft por superficie. El cliente de QA utilizó Vulkan por CPU. Revisa [rendimiento](docs/phase-3/alpha-3/PERFORMANCE.md) y [limitaciones](docs/phase-3/alpha-3/TEST_REPORT.md#límites) antes de integrar esta alpha.
+El extractor nativo sigue disponible. La ruta Art utiliza Java2D del JDK y una textura de Minecraft por superficie. El cliente de QA utilizó Vulkan por CPU. Revisa [rendimiento](docs/phase-3/alpha-3/PERFORMANCE.md) y [limitaciones](docs/phase-3/alpha-4/TEST_REPORT.md#límites) antes de integrar esta alpha.
 
 [Arquitectura](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Componentes](docs/COMPONENTS.md) · [Hoja de ruta](docs/ROADMAP.md) · [Fase 1](docs/phase-1/TEST_REPORT.md)
 

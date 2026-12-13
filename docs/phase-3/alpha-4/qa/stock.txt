@@ -1,0 +1,5 @@
+QA_STOCK 0 0 0 8 Test115 24 0 false
+QA_STOCK 0 0 0 8 Test115 24 0 true
+QA_STOCK 24 0 0 8 Test115 0 0 true
+QA_STOCK 0 0 0 8 Test115 24 0 true
+QA_STOCK 0 0 0 8 Test115 24 0 false

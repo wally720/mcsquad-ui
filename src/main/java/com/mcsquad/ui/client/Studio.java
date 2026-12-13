@@ -104,8 +104,10 @@ public final class Studio {
                     }
 
                     @Override
-                    public void extractRenderState(GuiGraphicsExtractor g) {
-                        super.extractRenderState(g);
+                    protected Details details() { return art; }
+
+                    @Override
+                    protected void afterItems(GuiGraphicsExtractor g) {
                         new Viewport(new Box(leftPos + 26, topPos + 4, 48, 76), 32, .3f, 0, 0)
                                 .render(g, p, null, 0xf000f0);
                         stats.sample("inventory", menu.slots.size());

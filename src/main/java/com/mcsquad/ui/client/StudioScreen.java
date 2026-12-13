@@ -100,7 +100,7 @@ final class StudioScreen extends ArtScreen {
                                         type(
                                                 (Art) c,
                                                 b,
-                                                n.caption(),
+                                                b.w() < 85 ? modules[id] : n.caption(),
                                                 8,
                                                 page == id ? mint : white,
                                                 page == id);
@@ -113,9 +113,11 @@ final class StudioScreen extends ArtScreen {
     @Override
     protected void init() {
         layers.budget(Long.getLong("mcsquad.ui.studio.budget", 256L << 20));
-        side.size(new Responsive(.17, 79, 138).resolve(width), 0);
+        root.padding(StudioFit.margin(width));
+        side.size(new Responsive(.17, 72, 218).resolve(width), 0);
         super.init();
-        inspect.size(new Responsive(.21, 85, 180).resolve(width), 0);
+        if (page == 0 && demo != null) resizeDemo();
+        inspect.size(new Responsive(.21, 79, 268).resolve(width), 0);
     }
 
     @Override
@@ -176,6 +178,7 @@ final class StudioScreen extends ArtScreen {
                                     Art a = (Art) c;
                                     Box b = n.bounds();
                                     a.frame(b, 9, 0xff34405d, 0xff10182c);
+                                    if (id == 6) return;
                                     for (int y = b.y() + 12; y < b.bottom() - 5; y += 12)
                                         for (int x = b.x() + 12; x < b.right() - 5; x += 12)
                                             a.paint(circle(x, y, .56), rgba(0x445574a1));
@@ -183,7 +186,7 @@ final class StudioScreen extends ArtScreen {
         inspect =
                 column(5)
                         .padding(7)
-                        .size(new Responsive(.21, 85, 180).resolve(width), 0)
+                        .size(new Responsive(.21, 79, 268).resolve(width), 0)
                         .paint((c, n, t) -> c.round(n.bounds(), 9, 0xff222b46));
         inspect.add(
                 label("INSPECTOR")
@@ -342,20 +345,15 @@ final class StudioScreen extends ArtScreen {
                         }));
     }
 
+    private void resizeDemo() {
+        Box size = StudioFit.demo(index, amount, width, height);
+        demo.size(size.w(), size.h());
+    }
+
     private void sample() {
         demo = Catalog.make(index, this::act, () -> amount);
         demo.disabled(disabled).selected(selected);
-        int h =
-                switch (index) {
-                    case 7 -> 88;
-                    case 1, 4, 15, 18 -> 56;
-                    default -> 24;
-                };
-        demo.size(
-                index == 18 || index == 1 || index == 4 || index == 15
-                        ? 56
-                        : 100 + (int) (65 * amount),
-                h);
+        resizeDemo();
         if (index == 1 || index == 4 || index == 15)
             demo.paint(
                     (c, n, t) -> {
@@ -415,7 +413,7 @@ final class StudioScreen extends ArtScreen {
                         amount,
                         v -> {
                             amount = v;
-                            if (h != 56) demo.size(100 + (int) (65 * v), h);
+                            resizeDemo();
                         }));
         control("Icono   →", () -> skin = (skin + 1) % 3);
     }
@@ -660,8 +658,8 @@ final class StudioScreen extends ArtScreen {
                             g,
                             subject,
                             model >= 4 ? Specimen.skin() : null,
-                            bright ? 0xf000f0 : 0x400040);
-            view.exposure(g, bright ? 1 : .62f);
+                            0xf000f0, !bright);
+
         } finally {
             g.disableScissor();
         }

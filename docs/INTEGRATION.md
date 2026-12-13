@@ -1,4 +1,4 @@
-# Integración de MCSquad UI 0.3.0-alpha.3
+# Integración de MCSquad UI 0.3.0-alpha.4
 
 Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26.4. El [consumidor](../examples/consumer) es un proyecto Gradle separado. No requiere incluir el código fuente de la biblioteca.
 
@@ -7,12 +7,12 @@ Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26
 ```groovy
 repositories {
     maven {
-        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.3.0-alpha.3/maven/")
+        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.3.0-alpha.4/maven/")
         content { includeGroup 'com.mcsquad' }
     }
 }
 dependencies {
-    implementation 'com.mcsquad:mcsquad-ui:0.3.0-alpha.3'
+    implementation 'com.mcsquad:mcsquad-ui:0.3.0-alpha.4'
 }
 ```
 
@@ -52,3 +52,9 @@ Usa Art para trazados vectoriales cuando el backend sea ArtScreen. Las fuentes y
 [Example](../examples/consumer/src/main/java/demo/Example.java) instala el tema dawn y registra la pantalla con DeferredClientRegister.MenuScreen. F6 muestra ArtScreen, Viewport y un pulso a 15 Hz. F4 monta y desmonta el HUD. [Machine](../examples/consumer/src/main/java/demo/Machine.java) registra el MenuType común. Instala biblioteca y consumidor en ambos lados. Activa exclusivamente en el servidor de QA aislado `-Dstudio.consumer.qa=true`. Desde consola usa `execute as Test115 run ui_bench` con el nombre del jugador. `ui_count` escribe los cuatro recuentos y por jugador nombre, manzanas en inventario, manzanas en cursor y menú abierto. No expongas estos comandos de laboratorio en producción.
 
 El servidor comparte tres entradas de manzanas y una salida precargada por sesión. El cliente construye un contenedor espejo. Mantén mayPlace, quickMoveStack y las reglas del dominio en el menú. El fondo recibe Art y puede combinar máscara, degradado y fuentes empaquetadas. En SlotSkin el Canvas real es Art. En decorate añade indicadores antes del pase nativo. Para ejemplos de anclaje, notificación y aro consulta [ArtDirection](../src/main/java/com/mcsquad/ui/client/ArtDirection.java). Usa los [contratos públicos](API.md) en tus mods.
+
+## Alpha.4
+
+El [ejemplo Studio](../src/main/java/com/mcsquad/ui/client/Studio.java) reutiliza el mismo menú con un SlotSkin y un Details por tema. Elige la posición con tooltipBox y pinta el fondo, iconos y texto mediante Art. El ejemplo abrevia las líneas al título y un subtítulo de demostración. Para lore completo recorre las líneas recibidas y ajusta la altura. Usa afterItems para el visor y deja el tooltip en primer plano. Las coordenadas de la cantidad son las del slot e incluyen el margen de un punto. Los pintores no deben enviar paquetes ni cambiar pilas. Los detalles nativos se conservan si details devuelve null.
+
+En un visor llama a `view.render(g, entity, skin, 0xf000f0, sideLight)` para alternar los dos esquemas nativos de luz. La biblioteca registra ModelPass solo en cliente. Mantén el área de recorte y evita dibujar etiquetas de mundo o guías del editor sobre el modelo.

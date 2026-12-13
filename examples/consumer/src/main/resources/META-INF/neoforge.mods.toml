@@ -6,5 +6,5 @@ displayName="MCSquad UI Consumer"
 [[dependencies.studio_consumer]]
 modId="mcsquad_ui"
 type="required"
-versionRange="[0.3.0-alpha.3]"
+versionRange="[0.3.0-alpha.4]"
 side="BOTH"

@@ -13,7 +13,7 @@ import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 
 /** Studio examples. No style is installed globally. */
-final class ArtDirection {
+final class ArtDirection implements NativeMenuScreen.Details {
     final int id, ink, accent, paper;
     final String title, font;
     final BufferedImage icon, shadow;
@@ -120,6 +120,21 @@ final class ArtDirection {
                 9,
                 ink);
         a.image(new Box(b.x() + 105, b.y() + 79, 13, 13), icon, true);
+    }
+
+    public void tooltip(Art a, Slot slot, Box b, java.util.List<net.minecraft.network.chat.Component> lines) {
+        plate(a, b.inset(5));
+        line(a, new Box(b.x()+10, b.y()+6, b.w()-20, 13),
+                lines.isEmpty() ? slot.getItem().getHoverName().getString() : lines.getFirst().getString(),
+                10, ink);
+        line(a, new Box(b.x()+10, b.y()+19, b.w()-20, 10),
+                title + "   /   " + slot.getItem().getCount(), 7, accent);
+    }
+
+    public void quantity(Art a, Slot slot, Box b, String text) {
+        Box badge = new Box(b.right()-12, b.bottom()-9, 12, 9);
+        a.round(badge, id == 0 ? 4 : 1, paper);
+        line(a, badge, text, 8, ink);
     }
 
     void slot(Canvas canvas, Slot slot, Box b, boolean hovered) {
