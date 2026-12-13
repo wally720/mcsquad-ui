@@ -23,3 +23,7 @@ Ese fragmento de conexión presupone que el consumidor aporta ambos métodos. La
 Para un aviso temporal añade Node.toast al panel de una pantalla y retíralo al vencer el plazo en tu código de cliente. Para un HUD de varias capas usa Hud.Overlay y omite el aviso en la siguiente composición. La biblioteca libera la capa omitida. Para atributos, encantamientos y texto extenso implementa Details.tooltipPage y conserva el orden de las líneas entregadas por Minecraft. Consulta [API](API.md) para paginación y arrastre.
 
 Compila las recetas desde la raíz con `./gradlew publish` y luego `./gradlew -p examples/consumer clean build`. Solo F4, F6 y el menú de prueba están conectados a entradas del ejemplo. Las demás fábricas son ejemplos compilados sin atajos adicionales.
+
+## Inventario adaptable
+
+[MenuExample](../examples/consumer/src/main/java/demo/MenuExample.java) aplica Theme y SlotSkin, reserva espacio para un toggle y omite el control opcional si queda recortado. Art.Type pinta el estado. Las capas de estado y porcentaje cambian por separado, como en la paila de Café de Origen. La entrada y la salida siguen sincronizadas por Machine. En la fábrica de Example puedes devolver `new MenuExample(menu, inv, title, () -> 50)` y después sustituir el porcentaje de muestra por el dato sincronizado.

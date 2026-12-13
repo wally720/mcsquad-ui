@@ -24,3 +24,7 @@ Se revisaron las fuentes parcheadas de `GuiGraphicsExtractor`, `OverlayTexture`,
 ## Procedencia y límites
 
 De la [matriz](audit/COMPONENT_MATRIX.md) y [auditoría técnica](audit/TECHNICAL_AUDIT.md) se conservan las cajas compartidas de Instacraft, la separación de estados de SquadButton y la composición con EditBox de Market y Skins. La lista de hijos mixtos tiene su propio recorte. Inventarios, red y lógica de negocio siguen en los consumidores. [Limitaciones](phase-2/alpha-2/TEST_REPORT.md#límites).
+
+## Puente de inventario
+
+[NativeMenuScreen](../src/main/java/com/mcsquad/ui/client/NativeMenuScreen.java) conserva el despacho de AbstractContainerScreen y sus SlotWidget. Cada acción optativa tiene un único Button, una Scene de raíz individual y una capa que pertenece al botón. El widget aporta navegación, narración y tooltip. La escena refleja el foco para pintar. [MenuLayout](../src/main/java/com/mcsquad/ui/MenuLayout.java) calcula los límites a partir de la posición que Minecraft resolvió durante init. El [contrato de inventario](API.md#inventarios-en-rc1) explica la secuencia de dibujo y cierre.

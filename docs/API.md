@@ -2,7 +2,7 @@
 
 [Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-4/TEST_REPORT.md) · [Capacidades](phase-4/CAPABILITIES.md)
 
-Añade el JAR de la beta a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-1.0.0-beta.2.jar')`. Mantén la apertura de pantallas en el hilo cliente.
+Añade el JAR de la candidata a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-1.0.0-rc.1.jar')`. Mantén la apertura de pantallas en el hilo cliente.
 
 ```java
 import com.mcsquad.ui.*;
@@ -107,7 +107,7 @@ La lista materializa filas de altura fija, sin huecos. Guarda la selección pers
 
 `dropdown(...).paint(...).menu(19, (canvas, owner, theme, bounds, hover) -> { ... })` permite dibujar el control cerrado y el menú completo con pintores distintos. El último argumento vale −1 fuera de las opciones. El índice elegido se obtiene con `owner.index()`. Consulta [Gallery](../src/main/java/com/mcsquad/ui/client/Gallery.java) para el ejemplo con tres temas.
 
-## Composición híbrida en 1.0.0-beta.2
+## Composición híbrida en 1.0.0-rc.1
 
 | Propietario | Punto de extensión | Invalidación |
 |---|---|---|
@@ -146,9 +146,9 @@ Sobrescribe `details()` en NativeMenuScreen con una instancia de `NativeMenuScre
 
 SlotSkin controla también el resaltado y recibe el estado de puntero, foco de teclado o selección de reparto. El contorno visual y la región rectangular de interacción son independientes. Conserva la navegación y las operaciones nativas. El texto de la cantidad incluye la previsualización de reparto. Para mostrar ayuda con un objeto en el cursor se respeta la política nativa. Los componentes de tooltip no textuales requieren dibujo propio o mantener la ruta nativa.
 
-## Contrato público de beta.2
+## Contrato público de rc.1
 
-La superficie soportada comprende Node y sus fábricas, Scene, Box, Pose, Responsive, Canvas, Art, TextRows, Motion, Theme, UiScreen, ArtScreen, NativeMenuScreen, Hud, Viewport y los métodos públicos de composición de Layers. Respeta sus contratos de propiedad y los [límites de compatibilidad](COMPATIBILITY.md). MCSquadUI es el punto de entrada de NeoForge. Pixels, Surface, ModelPass, Resources, MinecraftCanvas, Studio, Demo, Profiler y las clases de laboratorio o métricas son detalles de implementación aunque el cargador o un adaptador requieran visibilidad Java pública. No dependas de los nombres de las teclas, campos de Studio o rutas de pruebas en código productivo.
+La superficie soportada comprende Node y sus fábricas, Scene, Box, Pose, Responsive, Canvas, Art, TextRows, Motion, Theme, UiScreen, ArtScreen, MenuLayout, NativeMenuScreen, Hud, Viewport y los métodos públicos de composición de Layers. Respeta sus contratos de propiedad y los [límites de compatibilidad](COMPATIBILITY.md). MCSquadUI es el punto de entrada de NeoForge. Pixels, Surface, ModelPass, Resources, MinecraftCanvas, Studio, Demo, Profiler y las clases de laboratorio o métricas son detalles de implementación aunque el cargador o un adaptador requieran visibilidad Java pública. No dependas de los nombres de las teclas, campos de Studio o rutas de pruebas en código productivo.
 
 ### Propiedad
 
@@ -175,3 +175,23 @@ int text = inherited == null ? theme.ink()
 ```
 
 La función devuelve ARGB opaco. Conserva el RGB si alcanza 4,5 a 1 frente a ambos extremos y queda en el mismo lado del intervalo de luminancias. Si falla, mezcla hacia la tinta en pasos de 1/32. El último recurso es la tinta del tema. Elige una tinta legible en todo el fondo. Para texturas, transparencias o degradados no monótonos valida el resultado compuesto. Studio usa el estilo de cada línea y ajusta también el pie de página. El reparto múltiple de objetos mantiene el contador nativo.
+
+## Inventarios en rc.1
+
+En UiScreen y ArtScreen, Scene controla el árbol, el foco y la captura. Un inventario tiene un único dueño de entrada, AbstractContainerScreen. Registra el menú en común y la pantalla en cliente. El servidor valida cada operación. Consulta el [ejemplo compilable](../examples/consumer/src/main/java/demo/MenuExample.java).
+
+### Geometría
+
+El constructor original delega en Margins.DEFAULT (izquierda 7, arriba 19, derecha 7, abajo 7). El nuevo acepta MenuLayout.Margins no negativos tras SlotSkin. Tras super.init(), menuLayout() devuelve una instantánea en unidades GUI con intervalos semiabiertos. Recalcula tras cambios de escala o tamaño.
+
+* menu() es la caja nativa. Su esquina superior izquierda es el origen local. at(x,y,w,h) devuelve una Box absoluta. Un icono empieza en at(slot.x,slot.y,16,16) y SlotSkin recibe un marco de 18 centrado en él.
+* panel() incluye márgenes. visible() recorta ese panel a la ventana. available() es la zona de la ventana una vez descontados los márgenes. Usa sus dimensiones para elegir variantes. El recorte no desplaza ranuras ni escala la interacción. Para márgenes pequeños ajusta el título en background.
+* Las capas reciben cajas absolutas salvo el cursor local descrito arriba. El fondo precede a los marcos, decorate, widgets nativos con pilas y controles, afterItems y la ayuda personalizada. Minecraft gestiona la extracción del cursor y las ayudas nativas.
+
+### Entrada y recursos
+
+Tras super.init() crea un Node nuevo por addControl(node, area, name, help). Usa button, iconButton, imageButton, checkbox o toggle sin transformaciones ni tamaño propio. El rectángulo absoluto debe estar dentro del menú y separado de todas las ranuras y controles. Reserva también el espacio de los Button convencionales. name es el Component narrable y help admite null. El Button devuelto permite actualizar el mensaje narrado y la visibilidad. Para estados conmutables incluye el valor en el mensaje actualizado.
+
+Minecraft asigna foco mediante tabulador y navegación direccional. Scene.focusControl refleja ese foco en la raíz individual. El hover depende del puntero. La activación sigue la pulsación nativa y omite repeticiones de selección. Evita reenviar eventos a Scene o enviar la acción también al soltar. Usa node.disabled(true) para deshabilitar el control. Con una pila en el cursor se suspenden las acciones del adaptador. El inventario conserva clic, arrastre, división y traslado rápido. Los campos y gestos continuos pertenecen a las interfaces libres.
+
+La pantalla posee las escenas y capas de sus controles y las cierra al reinicializar o salir. Llama siempre a super.init() y super.removed(). Conserva el estado fuera del widget durante la reconstrucción. El consumidor es dueño de los recursos que abre en sus callbacks. No retengas Art ni GuiGraphicsExtractor entre fotogramas. Layers.frame descarta entradas omitidas y atiende recargas. Dentro de decorate usa layers directamente, sin anidar frame. Asigna claves estables y revisiones independientes para progreso y estado. SlotWidget ya lee las pilas sincronizadas. Si el fondo o SlotSkin depende de ellas, incluye sus cambios en artworkRevision(). Una revisión repinta la capa completa.

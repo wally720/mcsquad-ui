@@ -1,6 +1,8 @@
 package com.mcsquad.ui.client;
 
 import com.mcsquad.ui.*;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -185,6 +187,100 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
     private final Theme skin;
     private final SlotSkin slots;
 
+    private final MenuLayout.Margins margins;
+    private final java.util.List<MenuButton> controls = new java.util.ArrayList<>();
+
+    protected final MenuLayout menuLayout() {
+        return MenuLayout.fit(new Box(leftPos, topPos, imageWidth, imageHeight), width, height, margins);
+    }
+
+    /** Call after super.init(). Supply a fresh action node and absolute GUI bounds. */
+    protected final Button addControl(Node node, Box area, Component name, Component help) {
+        switch (node.kind) {
+            case BUTTON, ICON_BUTTON, IMAGE_BUTTON, CHECKBOX, TOGGLE -> {}
+            default -> throw new IllegalArgumentException("Expected an action control");
+        }
+        if (area.w() == 0 || area.h() == 0 || !menuLayout().menu().intersect(area).equals(area))
+            throw new IllegalArgumentException("Control outside menu");
+        for (Slot slot : menu.slots) checkOverlap(area, bounds(slot));
+        for (MenuButton other : controls) checkOverlap(area, other.area);
+        Scene scene = new Scene(node);
+        scene.layout(area);
+        Button.Builder<?> builder = Button.builder(name, button -> {
+            if (button.isActive()) {
+                scene.focusControl(true);
+                scene.activate();
+            }
+        }).bounds(area.x(), area.y(), area.w(), area.h());
+        if (help != null) builder.tooltip(Tooltip.create(help));
+        MenuButton button = new MenuButton(builder, scene, node, area);
+        controls.add(button);
+        return addRenderableWidget(button);
+    }
+
+    private static void checkOverlap(Box a, Box b) {
+        Box overlap = a.intersect(b);
+        if (overlap.w() > 0 && overlap.h() > 0)
+            throw new IllegalArgumentException("Control overlaps another input");
+    }
+
+    private final class MenuButton extends Button {
+        final Scene scene;
+        final Node node;
+        final Box area;
+        final Layers face = new Layers();
+
+        MenuButton(Builder<?> builder, Scene scene, Node node, Box area) {
+            super(builder);
+            this.scene = scene;
+            this.node = node;
+            this.area = area;
+        }
+
+        @Override
+        public boolean isActive() {
+            return super.isActive() && !node.disabled() && menu.getCarried().isEmpty();
+        }
+
+        @Override
+        public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+            if (event.repeat() && event.isSelection()) return isActive();
+            return super.keyPressed(event);
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor g) {
+            boolean active = isActive();
+            scene.layout(area);
+            scene.focusControl(active && isFocused());
+            int x = active && isHovered() ? g.mouseX() : -1;
+            int y = active && isHovered() ? g.mouseY() : -1;
+            face.frame(() -> face.draw("control", g, area, scene.revision(x, y),
+                    art -> scene.draw(art, skin, x, y)));
+        }
+    }
+
+    private void releaseControls() {
+        RuntimeException failure = null;
+        for (MenuButton button : controls) {
+            button.active = false;
+            try (Scene scene = button.scene; Layers face = button.face) {
+                // Close both resources even if a lifecycle callback fails.
+            } catch (RuntimeException error) {
+                if (failure == null) failure = error;
+                else if (failure != error) failure.addSuppressed(error);
+            }
+        }
+        controls.clear();
+        if (failure != null) throw failure;
+    }
+
+    @Override
+    protected void init() {
+        releaseControls();
+        super.init();
+    }
+
     public NativeMenuScreen(
             M menu,
             Inventory inventory,
@@ -193,7 +289,13 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
             int h,
             Theme theme,
             SlotSkin slots) {
+        this(menu, inventory, title, w, h, theme, slots, MenuLayout.Margins.DEFAULT);
+    }
+
+    public NativeMenuScreen(M menu, Inventory inventory, Component title, int w, int h,
+            Theme theme, SlotSkin slots, MenuLayout.Margins margins) {
         super(menu, inventory, title, w, h);
+        this.margins = java.util.Objects.requireNonNull(margins);
         skin = theme;
         this.slots = slots;
     }
@@ -201,7 +303,7 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
     @Override
     public void extractBackground(GuiGraphicsExtractor g) {
         super.extractBackground(g);
-        Box panel = new Box(leftPos - 7, topPos - 19, imageWidth + 14, imageHeight + 26);
+        Box panel = menuLayout().panel();
         layers.frame(
                 () -> {
                     layers.draw("back", g, panel, artworkRevision(), a -> background(a, panel, skin));
@@ -253,9 +355,11 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
 
     @Override
     public void removed() {
-        foreground.close();
-        layers.close();
-        super.removed();
+        try (layers; foreground) {
+            releaseControls();
+        } finally {
+            super.removed();
+        }
     }
 
     @Override

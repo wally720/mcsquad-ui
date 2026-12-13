@@ -7,10 +7,14 @@
 | [Fase 2](phase-2/TEST_REPORT.md) | Alpha gráfica 0.2.0-alpha.1. Diecinueve controles, temas, composición de capas y tres identidades para revisión. |
 | [Correcciones R01–R08](phase-2/alpha-2/TEST_REPORT.md) | 0.2.0-alpha.2. Capas retenidas, densidad GUI, listas virtuales, editor y recarga. |
 | [Fase 3](phase-3/TEST_REPORT.md) | Studio, capas públicas, HUD, inventario, visor y Maven. |
-| [R09–R15](phase-3/alpha-2/TEST_REPORT.md) | 0.3.0-alpha.2. Revisión pendiente y validación física obligatoria. |
-| [Revisión de rendimiento](phase-3/alpha-3/TEST_REPORT.md) | 0.3.0-alpha.3. Fase 3 pendiente de aprobación. |
+| [R09–R15](phase-3/alpha-2/TEST_REPORT.md) | 0.3.0-alpha.2. Correcciones incorporadas. |
+| [Revisión de rendimiento](phase-3/alpha-3/TEST_REPORT.md) | 0.3.0-alpha.3. Fase 3 aprobada. |
 | [V01–V07](phase-3/alpha-4/TEST_REPORT.md) | 0.3.0-alpha.4. Luz del modelo, inventario y adaptación visual. Aprobada como base. |
 
-[1.0.0-beta.1](phase-4/TEST_REPORT.md) consolida la fase 4 sobre el commit aprobado eeee2745a57709e0dcaadedce5a8c2ed64185540. Pendiente de revisión independiente. Sin migraciones productivas.
+[1.0.0-beta.1](phase-4/TEST_REPORT.md) consolida la fase 4 sobre el commit aprobado eeee2745a57709e0dcaadedce5a8c2ed64185540.
 
-[1.0.0-beta.2](beta2/TEST_REPORT.md) revisa los picos del HUD y el contraste de las ayudas. La fase 4 sigue pendiente de aprobación.
+[1.0.0-beta.2](beta2/TEST_REPORT.md) revisa los picos del HUD y el contraste de las ayudas. Fase 4 aprobada.
+
+## Adopción y estabilización
+
+Fases 0–4 aprobadas. Fases 5.1 y 5.2 aprobadas técnica y artísticamente en Café de Origen. Fase 5.3 completada, pendiente de revisión independiente de [1.0.0-rc.1](rc1/RESULTS.md). La publicación de 1.0.0 queda pendiente de esa revisión. Las regiones sucias, texto enriquecido, indicadores especializados y otras plataformas quedan para evaluación posterior.

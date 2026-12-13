@@ -288,6 +288,12 @@ public final class Scene implements AutoCloseable {
         return true;
     }
 
+    /** Mirror the focus of a native widget owning a single action node. */
+    public void focusControl(boolean focused) {
+        ensure();
+        focus(focused && root.interactive() ? root : null);
+    }
+
     public boolean activate() {
         ensure();
         if (focus == null || focus.kind == TEXT_FIELD || focus.clip.h() == 0 || focus.clip.w() == 0)
