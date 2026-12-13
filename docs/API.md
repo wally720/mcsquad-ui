@@ -2,7 +2,7 @@
 
 [Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-4/TEST_REPORT.md) · [Capacidades](phase-4/CAPABILITIES.md)
 
-Añade el JAR de la beta a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-1.0.0-beta.1.jar')`. Mantén la apertura de pantallas en el hilo cliente.
+Añade el JAR de la beta a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-1.0.0-beta.2.jar')`. Mantén la apertura de pantallas en el hilo cliente.
 
 ```java
 import com.mcsquad.ui.*;
@@ -107,7 +107,7 @@ La lista materializa filas de altura fija, sin huecos. Guarda la selección pers
 
 `dropdown(...).paint(...).menu(19, (canvas, owner, theme, bounds, hover) -> { ... })` permite dibujar el control cerrado y el menú completo con pintores distintos. El último argumento vale −1 fuera de las opciones. El índice elegido se obtiene con `owner.index()`. Consulta [Gallery](../src/main/java/com/mcsquad/ui/client/Gallery.java) para el ejemplo con tres temas.
 
-## Composición híbrida en 1.0.0-beta.1
+## Composición híbrida en 1.0.0-beta.2
 
 | Propietario | Punto de extensión | Invalidación |
 |---|---|---|
@@ -138,7 +138,7 @@ Viewport.render utiliza un pase PictureInPicture registrado en NeoForge. El últ
 
 La densidad solicitada sigue la escala GUI. Layers conserva un octavo de los píxeles disponibles como margen para capas posteriores y, si hace falta, reduce proporcionalmente la textura de la capa actual. El área lógica y el hit testing permanecen estables. La densidad se recalcula al cambiar el presupuesto, la secuencia o las dimensiones. Evita presupuestos que no permitan al menos una representación legible. Con menos de 12 bytes disponibles ni siquiera cabe un píxel en las tres copias. En ese caso se muestra un aviso nativo en el área y se reintenta al siguiente cuadro. El atlas auxiliar puede quedar desactivado. El presupuesto no es un límite de memoria del proceso.
 
-Surface compara los canales ya convertidos con el búfer nativo anterior para imágenes retenidas de 65 536 píxeles en adelante. Al invalidar una superficie, Art todavía rasteriza el área del pintor. Se envían únicamente las franjas horizontales de 64 filas que contengan algún cambio. La primera presentación, cambios de tamaño y recarga requieren una carga inicial. Delimita las capas pequeñas que se actualizan con frecuencia.
+La rasterización abarca toda la superficie invalidada. Solo las superficies retenidas con carga previa válida y al menos 65 536 píxeles físicos admiten envíos por franjas de hasta 64 filas. El resto se transfiere completo. Consulta las [reglas de transferencia](PERFORMANCE_GUIDE.md#transferencias).
 
 ### Decoración de inventarios
 
@@ -146,7 +146,7 @@ Sobrescribe `details()` en NativeMenuScreen con una instancia de `NativeMenuScre
 
 SlotSkin controla también el resaltado y recibe el estado de puntero, foco de teclado o selección de reparto. El contorno visual y la región rectangular de interacción son independientes. Conserva la navegación y las operaciones nativas. El texto de la cantidad incluye la previsualización de reparto. Para mostrar ayuda con un objeto en el cursor se respeta la política nativa. Los componentes de tooltip no textuales requieren dibujo propio o mantener la ruta nativa.
 
-## Contrato público de beta.1
+## Contrato público de beta.2
 
 La superficie soportada comprende Node y sus fábricas, Scene, Box, Pose, Responsive, Canvas, Art, TextRows, Motion, Theme, UiScreen, ArtScreen, NativeMenuScreen, Hud, Viewport y los métodos públicos de composición de Layers. Respeta sus contratos de propiedad y los [límites de compatibilidad](COMPATIBILITY.md). MCSquadUI es el punto de entrada de NeoForge. Pixels, Surface, ModelPass, Resources, MinecraftCanvas, Studio, Demo, Profiler y las clases de laboratorio o métricas son detalles de implementación aunque el cargador o un adaptador requieran visibilidad Java pública. No dependas de los nombres de las teclas, campos de Studio o rutas de pruebas en código productivo.
 
@@ -163,3 +163,15 @@ Para activar la cantidad del cursor implementa juntos customCursor (true) y carr
 ### Contraste y recursos
 
 Usa Viewport.backdrop(art, box, centerARGB, edgeARGB) dentro de una capa retenida antes del pase de entidad. Invalida al cambiar la paleta. No modifica la iluminación ni el mundo. Layers conserva hasta 32 fuentes y 32 imágenes por propietario con expulsión por uso reciente. Es un límite de entradas independiente del presupuesto de píxeles. Recursos inválidos provocan un error con el identificador. Valida paquetes antes de distribuir.
+
+### Color de texto en ayudas de inventario
+
+En Details.tooltipPage puedes conservar los colores de Minecraft o adaptarlos antes de llamar a Art.type. Para un fondo liso pasa el mismo color en ambos extremos.
+
+```java
+var inherited = component.getStyle().getColor();
+int text = inherited == null ? theme.ink()
+        : Theme.tooltipColor(inherited.getValue(), theme.ink(), theme.panel(), theme.panel());
+```
+
+La función devuelve ARGB opaco. Conserva el RGB si alcanza 4,5 a 1 frente a ambos extremos y queda en el mismo lado del intervalo de luminancias. Si falla, mezcla hacia la tinta en pasos de 1/32. El último recurso es la tinta del tema. Elige una tinta legible en todo el fondo. Para texturas, transparencias o degradados no monótonos valida el resultado compuesto. Studio usa el estilo de cada línea y ajusta también el pie de página. El reparto múltiple de objetos mantiene el contador nativo.

@@ -14,7 +14,7 @@ import java.awt.image.BufferedImage;
 
 /** Studio examples. No style is installed globally. */
 final class ArtDirection implements NativeMenuScreen.Details {
-    final int id, ink, accent, paper;
+    final int id, ink, accent, paper, shade;
     final String title, font;
     final BufferedImage icon, shadow;
     final long born = System.nanoTime();
@@ -24,6 +24,7 @@ final class ArtDirection implements NativeMenuScreen.Details {
         paper = new int[] {0xfff6f1ff, 0xff132b2e, 0xff09152a}[i];
         ink = new int[] {0xff372854, 0xffffe2a4, 0xffcbfaff}[i];
         accent = new int[] {0xff814fd4, 0xffe8ac51, 0xff35eaff}[i];
+        shade = Motion.color(paper, accent, .16);
         title = new String[] {"Brisa", "El relicario", "NÚCLEO  /  07"}[i];
         font =
                 "mcsquad_ui:font/"
@@ -77,7 +78,7 @@ final class ArtDirection implements NativeMenuScreen.Details {
                         b.right(),
                         b.bottom(),
                         paper,
-                        Motion.color(paper, accent, .16)));
+                        shade));
         a.stroke(shape(b), .85f, accent);
         if (id == 1) {
             a.stroke(shape(b.inset(3)), .45f, accent);
@@ -128,7 +129,7 @@ final class ArtDirection implements NativeMenuScreen.Details {
                 lines.isEmpty() ? slot.getItem().getHoverName().getString() : lines.getFirst().getString(),
                 10, ink);
         line(a, new Box(b.x()+10, b.y()+19, b.w()-20, 10),
-                title + "   /   " + slot.getItem().getCount(), 7, accent);
+                title + "   /   " + slot.getItem().getCount(), 7, Theme.tooltipColor(accent, ink, paper, shade));
     }
 
     @Override
@@ -149,10 +150,11 @@ final class ArtDirection implements NativeMenuScreen.Details {
         var colors = new java.util.ArrayList<Integer>();
         for (var component : lines) {
             var color = component.getStyle().getColor();
+            int text = color == null ? ink : Theme.tooltipColor(color.getValue(), ink, paper, shade);
             for (String row : TextRows.wrap(face, a.g.getFontRenderContext(),
                     component.getString(), Math.max(1, b.w() - 30))) {
                 rows.add(row);
-                colors.add(color == null ? ink : color.getValue() | 0xff000000);
+                colors.add(text);
             }
         }
         int count = Math.max(1, (b.h() - 32) / 12);
@@ -163,7 +165,7 @@ final class ArtDirection implements NativeMenuScreen.Details {
             a.type(r, rows.get(i), new Type(face, 9, 0, 0, START, CENTER, false, true), colors.get(i));
         }
         if (limit > 0) line(a, new Box(b.x()+10, b.bottom()-21, b.w()-20, 12),
-                "↕   " + (first+1) + " – " + (first+count) + " / " + rows.size(), 8, accent);
+                "↕   " + (first+1) + " – " + (first+count) + " / " + rows.size(), 8, Theme.tooltipColor(accent, ink, paper, shade));
         return limit;
     }
 

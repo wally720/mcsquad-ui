@@ -72,6 +72,32 @@ public record Theme(
                 effects);
     }
 
+    /**
+     * Keep readable Minecraft RGB values, otherwise tint toward the theme ink.
+     * Pass opaque background endpoints and ink that contrasts with both (4.5:1).
+     * With unsuitable ink the last resort is the supplied ink itself.
+     */
+    public static int tooltipColor(int rgb, int ink, int paper, int shade) {
+        int original = rgb | 0xff000000;
+        double a = luminance(paper), b = luminance(shade);
+        for (int step = 0; step < 32; step++) {
+            int candidate = step == 0 ? original : Motion.color(original, ink | 0xff000000, step / 32.0);
+            double l = luminance(candidate);
+            if ((l + .05) * 4.5 <= Math.min(a, b) + .05
+                    || l + .05 >= (Math.max(a, b) + .05) * 4.5) return candidate;
+        }
+        return ink | 0xff000000;
+    }
+
+    private static double luminance(int rgb) {
+        return .2126 * linear(rgb >> 16) + .7152 * linear(rgb >> 8) + .0722 * linear(rgb);
+    }
+
+    private static double linear(int channel) {
+        double c = (channel & 255) / 255.0;
+        return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+    }
+
     public void paint(Canvas c, Node n) {
         Box b = n.bounds();
         int outline = n.focused() ? accent : edge;

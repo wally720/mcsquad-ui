@@ -12,3 +12,5 @@
 | [V01–V07](phase-3/alpha-4/TEST_REPORT.md) | 0.3.0-alpha.4. Luz del modelo, inventario y adaptación visual. Aprobada como base. |
 
 [1.0.0-beta.1](phase-4/TEST_REPORT.md) consolida la fase 4 sobre el commit aprobado eeee2745a57709e0dcaadedce5a8c2ed64185540. Pendiente de revisión independiente. Sin migraciones productivas.
+
+[1.0.0-beta.2](beta2/TEST_REPORT.md) revisa los picos del HUD y el contraste de las ayudas. La fase 4 sigue pendiente de aprobación.

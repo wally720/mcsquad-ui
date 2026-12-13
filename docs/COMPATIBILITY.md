@@ -1,8 +1,8 @@
 # Compatibilidad y distribución
 
-| Elemento | Política de 1.0.0-beta.1 |
+| Elemento | Política de 1.0.0-beta.2 |
 |---|---|
-| Coordenada fija | com.mcsquad:mcsquad-ui:1.0.0-beta.1 |
+| Coordenada fija | com.mcsquad:mcsquad-ui:1.0.0-beta.2 |
 | Minecraft | 26.4 exacta |
 | NeoForge | 26.4.0.0-beta exacta |
 | Java y Gradle | JDK 25 con java.desktop. Wrapper 9.2.1 y ModDevGradle 2.0.150 para construir. |

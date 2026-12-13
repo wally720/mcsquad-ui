@@ -15,11 +15,19 @@
 
 La reserva de una capa representa tres copias RGBA. Una caja de 640 × 360 a GUI 3 necesita 24 883 200 bytes. Layers reserva por defecto 256 MiB por propietario y conserva margen para capas sucesivas. Suma las instancias, incluyendo el primer plano del menú. La reserva no limita la memoria total, texturas de Minecraft, fuentes, imágenes decodificadas o buffers del driver. Revisa limited() y ajusta capas o densidad. Mantén identificadores de recursos acotados para evitar expulsiones continuas.
 
-La invalidación de un pintor vuelve a rasterizar su superficie. A partir de 65 536 píxeles, la comparación con el búfer nativo limita las subidas a franjas de 64 filas. La primera carga, la recarga y cambios de tamaño requieren una carga nueva. Usa revisiones de contenido, evita relojes como revisión global y agrupa partículas que comparten atlas. Un reloj sí es apropiado para calcular una pose o un valor animado.
+## Transferencias
+
+[Surface](../src/main/java/com/mcsquad/ui/client/Surface.java) conserva la textura si la revisión sigue vigente. Cuando se invalida, Art vuelve a rasterizar la superficie completa del pintor. La optimización parcial afecta al envío al dispositivo.
+
+- Sin una carga previa válida se transfiere la superficie completa. Ocurre al crearla, redimensionarla, recargar recursos o reintentar después de un error de carga.
+- Por debajo de 65 536 píxeles físicos se transfiere toda la superficie invalidada, incluso si los píxeles resultan idénticos.
+- Desde 65 536 píxeles inclusive y con una carga válida, Pixels.changed compara el búfer por franjas de ancho completo y hasta 64 filas. Se envían solo las franjas con diferencias. Un único píxel puede activar una franja entera. Si cambian todas se envía el total en varias llamadas.
+
+Usa revisiones de contenido, evita relojes como revisión global y agrupa partículas que comparten atlas. Un reloj sí es apropiado para calcular una pose o un valor animado.
 
 ## Medir antes de adoptar
 
 1. Fija JAR, mods, perfil, distancia, cámara, escala, opciones gráficas y carga de fondo. Separa inicio, estado estable y cambios de pantalla.
 2. Activa Studio solo en desarrollo. F10 guarda studio.csv en el directorio de trabajo, hasta 10 000 registros. Para métricas de depuración añade -Dmcsquad.ui.metrics=true. En vistas combinadas los deltas son globales y se deben atribuir a la composición completa.
-3. Revisa mediana, p95, memoria y superficies. Una transferencia de cero bytes no equivale a tiempo de GPU cero. Consulta la [comparación](phase-4/PERFORMANCE.md) y el [método reproducible](phase-4/qa/replay.md).
+3. Revisa mediana, p95, memoria y superficies. Una transferencia de cero bytes no equivale a tiempo de GPU cero. Consulta la [comparación](beta2/RESULTS.md) y el [método reproducible](beta2/PROTOCOL.md).
 4. Prueba redimensionado, F3+T, apertura, cierre y reconexión. La expectativa de cero superficies al salir solo aplica si no hay otros propietarios visibles. Para producción faltan GPU física y el ensayo prolongado del HUD.

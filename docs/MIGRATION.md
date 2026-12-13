@@ -2,7 +2,7 @@
 
 Base aprobada eeee2745a57709e0dcaadedce5a8c2ed64185540. Trabaja en una rama del consumidor. Conserva capturas de referencia por pantalla, escala y tema. Prueba primero un perfil aislado.
 
-1. Fija la etiqueta Maven v1.0.0-beta.1, cambia la dependencia Gradle y declara el mismo rango exacto en neoforge.mods.toml. Actualiza ambos lados en bloque. Elimina JAR duplicados del perfil QA.
+1. Fija la etiqueta Maven v1.0.0-beta.2, cambia la dependencia Gradle y declara el mismo rango exacto en neoforge.mods.toml. Actualiza ambos lados en bloque. Elimina JAR duplicados del perfil QA.
 2. Recompila antes de adaptar. No hace falta sustituir Node, Theme, UiScreen, ArtScreen ni el menú. Conserva texturas, pintores, sonidos, fuentes y métricas del mod. Reemplaza dependencias de clases internas por los contratos de [API](API.md).
 3. Conserva Details existente o adopta las sobrecargas con líneas y desplazamiento. Activa customCursor solo si implementas carried. En visores usa backdrop antes de render para contraste. Mantén la exposición como decisión independiente.
 4. Desplaza mutaciones estructurales al hilo propietario y limpia recursos en lifecycle. El cierre puede propagar la primera excepción de desmontaje tras intentar liberar los demás controles.

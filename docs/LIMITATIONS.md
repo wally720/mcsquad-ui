@@ -1,4 +1,4 @@
-# Límites de 1.0.0-beta.1
+# Límites de 1.0.0-beta.2
 
 - La beta está sujeta a revisión independiente. La certificación de producción requiere medir en GPU física y completar dos horas de HUD. No se ejecutaron en esta fase.
 - El cliente de QA usa Vulkan por CPU. El heap incluye Minecraft y otros mods. La memoria nativa contabilizada corresponde a superficies de UI. Las cifras de VRAM son estimaciones. No hay medición de finalización de comandos en GPU.
