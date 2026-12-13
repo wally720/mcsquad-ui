@@ -19,7 +19,7 @@ public final class Layers implements AutoCloseable {
         final Surface surface = new Surface();
         Box area;
         long rev, stamp;
-        int density;
+        Box raster;
         boolean used;
     }
 
@@ -119,61 +119,66 @@ public final class Layers implements AutoCloseable {
         return reserved;
     }
 
-    public void draw(
-            String id, GuiGraphicsExtractor g, Box b, long revision, Consumer<Art> painter) {
-        int d = owner == null ? Minecraft.getInstance().getWindow().getGuiScale() : owner.scale();
-        long cost = estimate(b, d);
-        Entry e = entries.computeIfAbsent(id, k -> new Entry());
-        if (e.used) throw new IllegalStateException("Repeated layer " + id);
-        if (!fits(reserved, budget, cost)) {
-            limited = true;
-            return;
-        }
-        reserved += cost;
-        e.used = true;
-        if (!b.equals(e.area) || e.density != d || e.rev != revision) {
-            e.stamp++;
-            e.area = b;
-            e.density = d;
-            e.rev = revision;
-        }
-        if (owner != null) owner.layer(e.surface, g, b, e.stamp, painter);
-        else
-            e.surface.draw(
-                    g,
-                    b,
-                    d,
-                    e.stamp,
-                    true,
-                    image -> {
-                        try (var a = new Art(image, d, this::face, this::texture)) {
-                            a.g.translate(-b.x(), -b.y());
-                            painter.accept(a);
-                        }
-                    });
+    // Leave headroom for later layers even when a single plate fills the budget.
+    static Box raster(Box area, int density, long available) {
+        if (area.w() == 0 || area.h() == 0) return new Box(0, 0, 0, 0);
+        long pixels = available / 12;
+        if (pixels < 1) throw new IllegalStateException("Insufficient layer budget");
+        long allowance = Math.max(1, pixels - pixels / 8);
+        double scale = Math.min(density, Math.sqrt((double) allowance / area.w() / area.h()));
+        int w = (int) Math.clamp((long) (area.w() * scale), 1, Math.min(Integer.MAX_VALUE, allowance));
+        int h = (int) Math.clamp((long) (area.h() * scale), 1, Math.min(Integer.MAX_VALUE, allowance / w));
+        return new Box(0, 0, w, h);
     }
 
-    Surface atlas(String id, Box area, Consumer<Art> paint) {
-        int d = owner.scale();
-        long cost = estimate(area, d);
-        if (!fits(reserved, budget, cost)) {
+    private Entry acquire(String id, Box area, long revision) {
+        int density = owner == null ? Minecraft.getInstance().getWindow().getGuiScale() : owner.scale();
+        Entry e = entries.computeIfAbsent(id, k -> new Entry());
+        if (e.used) throw new IllegalStateException("Repeated layer " + id);
+        Box size = raster(area, density, budget - reserved);
+        limited |= size.w() < (long) area.w() * density || size.h() < (long) area.h() * density;
+        reserved += estimate(size, 1);
+        e.used = true;
+        if (!area.equals(e.area) || !size.equals(e.raster) || e.rev != revision) {
+            e.stamp++;
+            e.area = area;
+            e.raster = size;
+            e.rev = revision;
+        }
+        return e;
+    }
+
+    private Surface paint(String id, Box area, long revision, Consumer<Art> painter) {
+        Entry e = acquire(id, area, revision);
+        e.surface.update(e.raster, 1, e.stamp, image -> {
+            try (var a = new Art(image, 1, owner == null ? this::face : owner::face,
+                    owner == null ? this::texture : owner::texture)) {
+                a.g.scale((double) image.getWidth() / area.w(), (double) image.getHeight() / area.h());
+                a.g.translate(-area.x(), -area.y());
+                painter.accept(a);
+            }
+        });
+        return e.surface;
+    }
+
+    public void draw(
+            String id, GuiGraphicsExtractor g, Box b, long revision, Consumer<Art> painter) {
+        if (b.w() == 0 || b.h() == 0) return;
+        if (budget - reserved < 12) {
+            limited = true;
+            g.fill(b.x(), b.y(), b.right(), b.bottom(), 0xff222b46);
+            g.text(Minecraft.getInstance().font, "UI: memoria insuficiente", b.x(), b.y(), -1, false);
+            return;
+        }
+        paint(id, b, revision, painter).blit(g, b, true, 0, 0, 1, 1);
+    }
+
+    Surface atlas(String id, Box area, Consumer<Art> painter) {
+        if (budget - reserved < 12) {
             limited = true;
             return null;
         }
-        Entry e = entries.computeIfAbsent(id, k -> new Entry());
-        if (e.used) throw new IllegalStateException(id);
-        reserved += cost;
-        e.used = true;
-        e.surface.update(
-                area,
-                d,
-                d,
-                image -> {
-                    try (Art a = new Art(image, d, this::face, this::texture)) {
-                        paint.accept(a);
-                    }
-                });
-        return e.surface;
+        return paint(id, area, 0, painter);
     }
 
     void begin() {

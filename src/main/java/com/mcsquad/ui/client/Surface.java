@@ -23,6 +23,11 @@ public final class Surface implements AutoCloseable {
     private java.nio.IntBuffer buffer;
     private boolean valid;
 
+    net.minecraft.client.gui.render.TextureSetup binding() {
+        return net.minecraft.client.gui.render.TextureSetup.singleTexture(
+                view, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+    }
+
     void blit(
             GuiGraphicsExtractor g,
             Box b,
@@ -75,18 +80,32 @@ public final class Surface implements AutoCloseable {
             Metrics.totalRaster += elapsed;
             Metrics.paints++;
             start = System.nanoTime();
-            Pixels.pack(((DataBufferInt) image.getRaster().getDataBuffer()).getData(), row, buffer);
-            elapsed = System.nanoTime() - start;
+            int[] data = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
+            boolean diff = valid && data.length >= 65536;
+            if (!diff) Pixels.pack(data, row, buffer);
+            long submitted = 0, bytes = 0;
+            var encoder = device.createCommandEncoder();
+            // Keep complete scanlines contiguous. No extra staging allocation or GPU readback.
+            for (int y = 0; y < h; ) {
+                int end = diff ? Math.min(h, y + 64) : h;
+                if (!diff || Pixels.changed(data, row, buffer, y, end)) {
+                    long before = System.nanoTime();
+                    int count = (end - y) * w * 4;
+                    encoder.writeToTexture(texture, pixels.getPixelBytes().slice(y * w * 4, count),
+                            0, 0, 0, y, w, end - y);
+                    submitted += System.nanoTime() - before;
+                    bytes += count;
+                }
+                y = end;
+            }
+            elapsed = System.nanoTime() - start - submitted;
             Metrics.copy += elapsed;
             Metrics.totalCopy += elapsed;
-            start = System.nanoTime();
-            pixels.writeToGpuTexture(device.createCommandEncoder(), texture);
-            elapsed = System.nanoTime() - start;
-            Metrics.submit += elapsed;
-            Metrics.totalSubmit += elapsed;
-            Metrics.totalBytes += 4L * w * h;
+            Metrics.submit += submitted;
+            Metrics.totalSubmit += submitted;
+            Metrics.totalBytes += bytes;
             Metrics.totalPaints++;
-            Metrics.bytes += 4L * w * h;
+            Metrics.bytes += bytes;
             stamp = revision;
             valid = true;
         }

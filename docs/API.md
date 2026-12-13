@@ -2,7 +2,7 @@
 
 [Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-3/TEST_REPORT.md) · [Capacidades](phase-3/CAPABILITIES.md)
 
-Añade el JAR de la alpha a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-0.3.0-alpha.2.jar')`. Mantén la apertura de pantallas en el hilo cliente.
+Añade el JAR de la alpha a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-0.3.0-alpha.3.jar')`. Mantén la apertura de pantallas en el hilo cliente.
 
 ```java
 import com.mcsquad.ui.*;
@@ -107,7 +107,7 @@ La lista materializa filas de altura fija, sin huecos. Guarda la selección pers
 
 `dropdown(...).paint(...).menu(19, (canvas, owner, theme, bounds, hover) -> { ... })` permite dibujar el control cerrado y el menú completo con pintores distintos. El último argumento vale −1 fuera de las opciones. El índice elegido se obtiene con `owner.index()`. Consulta [Gallery](../src/main/java/com/mcsquad/ui/client/Gallery.java) para el ejemplo con tres temas.
 
-## Composición híbrida en 0.3.0-alpha.2
+## Composición híbrida en 0.3.0-alpha.3
 
 | Propietario | Punto de extensión | Invalidación |
 |---|---|---|
@@ -133,3 +133,9 @@ animate admite 1–240 intervalos por segundo. Para cambios discretos usa draw c
 ### Exposición del visor
 
 Minecraft 26.4 fija luz completa en GuiGraphicsExtractor.entity. Viewport.render restaura el valor solicitado en el estado encolado. Algunos pases siguen sin mostrar diferencias. Para atenuar de forma explícita llama después a `view.exposure(g, .62f)`. Acepta factores de 0 (negro) a 1 (sin cambio). Usa una nueva capa de composición nativa y oscurece también el fondo dentro de la caja. Dibuja las etiquetas después. No cambia la iluminación del mundo.
+
+### Presupuesto y tráfico de texturas
+
+La densidad solicitada sigue la escala GUI. Layers conserva un octavo de los píxeles disponibles como margen para capas posteriores y, si hace falta, reduce proporcionalmente la textura de la capa actual. El área lógica y el hit testing permanecen estables. La densidad se recalcula al cambiar el presupuesto, la secuencia o las dimensiones. Evita presupuestos que no permitan al menos una representación legible. Con menos de 12 bytes disponibles ni siquiera cabe un píxel en las tres copias. En ese caso se muestra un aviso nativo en el área y se reintenta al siguiente cuadro. El atlas auxiliar puede quedar desactivado. El presupuesto no es un límite de memoria del proceso.
+
+Surface compara los canales ya convertidos con el búfer nativo anterior para imágenes retenidas de 65 536 píxeles en adelante. Al invalidar una superficie, Art todavía rasteriza el área del pintor. Se envían únicamente las franjas horizontales de 64 filas que contengan algún cambio. La primera presentación, cambios de tamaño y recarga requieren una carga inicial. Delimita las capas pequeñas que se actualizan con frecuencia.

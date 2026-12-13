@@ -8,5 +8,6 @@
 | [Correcciones R01–R08](phase-2/alpha-2/TEST_REPORT.md) | 0.2.0-alpha.2. Capas retenidas, densidad GUI, listas virtuales, editor y recarga. |
 | [Fase 3](phase-3/TEST_REPORT.md) | Studio, capas públicas, HUD, inventario, visor y Maven. |
 | [R09–R15](phase-3/alpha-2/TEST_REPORT.md) | 0.3.0-alpha.2. Revisión pendiente y validación física obligatoria. |
+| [Revisión de rendimiento](phase-3/alpha-3/TEST_REPORT.md) | 0.3.0-alpha.3. Fase 3 pendiente de aprobación. |
 
 La referencia de compatibilidad vigente es **MCSquad 3.22.0**. Antes de decidir una migración se debe revisar la [matriz](phase-3/CAPABILITIES.md), especialmente coste de CPU, accesibilidad, composición de texto y calidad artística. La fase 3 incorpora Studio e integración nativa. La fase 4 sigue fuera del alcance.

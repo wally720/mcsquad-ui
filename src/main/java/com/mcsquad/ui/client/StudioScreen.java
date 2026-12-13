@@ -112,6 +112,7 @@ final class StudioScreen extends ArtScreen {
 
     @Override
     protected void init() {
+        layers.budget(Long.getLong("mcsquad.ui.studio.budget", 256L << 20));
         side.size(new Responsive(.17, 79, 138).resolve(width), 0);
         super.init();
         inspect.size(new Responsive(.21, 85, 180).resolve(width), 0);
@@ -621,30 +622,8 @@ final class StudioScreen extends ArtScreen {
                                                 rgba(Motion.color(0xffffff, mint, i / 31.)));
                             });
             if (sheet != null)
-                Motion.particles(
-                        65,
-                        phase * 6,
-                        (x, y, o, i) -> {
-                            var m = g.pose();
-                            m.pushMatrix();
-                            try {
-                                m.translate(
-                                        (float) (b.x() + x * b.w() - 2),
-                                        (float) (b.y() + y * b.h() - 2));
-                                int opacity = (int) Math.round(o * 31);
-                                float u = i % 4 == 0 ? 0 : .5f;
-                                sheet.blit(
-                                        g,
-                                        new Box(0, 0, 4, 4),
-                                        true,
-                                        u,
-                                        opacity / 32f,
-                                        u + .5f,
-                                        (opacity + 1) / 32f);
-                            } finally {
-                                m.popMatrix();
-                            }
-                        });
+                g.submitGuiElementRenderState(new Particles(sheet.binding(), new org.joml.Matrix3x2f(g.pose()),
+                        g.peekScissorStack(), b, phase * 6));
         } finally {
             g.disableScissor();
         }
@@ -719,7 +698,7 @@ final class StudioScreen extends ArtScreen {
                         "legend",
                         g,
                         new Box(b.x(), b.bottom() - 22, b.w(), 18),
-                        revision(),
+                        31 * Double.doubleToLongBits(amount) + curve,
                         a -> motion(a, b));
                 particles(g, b);
                 var pose = shift.pose();
@@ -735,7 +714,7 @@ final class StudioScreen extends ArtScreen {
                             "button",
                             g,
                             box,
-                            revision(),
+                            shift.pressed() ? 2 : shift.hovered() ? 1 : 0,
                             a -> {
                                 a.round(
                                         box,

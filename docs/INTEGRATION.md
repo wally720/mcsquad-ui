@@ -1,4 +1,4 @@
-# Integración de MCSquad UI 0.3.0-alpha.2
+# Integración de MCSquad UI 0.3.0-alpha.3
 
 Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26.4. El [consumidor](../examples/consumer) es un proyecto Gradle separado. No requiere incluir el código fuente de la biblioteca.
 
@@ -7,12 +7,12 @@ Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26
 ```groovy
 repositories {
     maven {
-        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.3.0-alpha.2/maven/")
+        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.3.0-alpha.3/maven/")
         content { includeGroup 'com.mcsquad' }
     }
 }
 dependencies {
-    implementation 'com.mcsquad:mcsquad-ui:0.3.0-alpha.2'
+    implementation 'com.mcsquad:mcsquad-ui:0.3.0-alpha.3'
 }
 ```
 
@@ -38,7 +38,7 @@ Node accent = Node.button("Probar", this::runDemo).paint((canvas, node, theme) -
 });
 ```
 
-Usa Art para trazados vectoriales cuando el backend sea ArtScreen. Las fuentes y texturas se resuelven por identificador de recurso y se invalidan tras recarga. La reserva predeterminada de Layers es 256 MiB por pantalla. `layers.budget(bytes)` configura el techo estimado de las capas solicitadas por fotograma. `Layers.estimate(box, density)` presupone tres copias RGBA. El exceso omite la capa, activa `limited()` y permite reintentar al siguiente fotograma. Dimensiona el conjunto con antelación. Recursos auxiliares, driver y solapamiento transitorio del cambio de escena quedan fuera de esa cuenta. Una capa ausente se libera al finalizar la composición. Se liberan todas al cerrar o recargar.
+Usa Art para trazados vectoriales cuando el backend sea ArtScreen. Las fuentes y texturas se resuelven por identificador de recurso y se invalidan tras recarga. La reserva predeterminada de Layers es 256 MiB por pantalla. `layers.budget(bytes)` configura el techo estimado de las capas solicitadas por fotograma. `Layers.estimate(box, density)` presupone tres copias RGBA. La presión de memoria reduce la densidad de las capas afectadas y activa `limited()`. Las coordenadas lógicas no cambian. Se reevalúa el presupuesto en cada composición. Dimensiona el conjunto con antelación. Recursos auxiliares, driver y solapamiento transitorio del cambio de escena quedan fuera de esa cuenta. Una capa ausente se libera al finalizar la composición. Se liberan todas al cerrar o recargar.
 
 ## Inventario, visor y HUD
 
