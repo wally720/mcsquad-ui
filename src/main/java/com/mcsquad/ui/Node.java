@@ -393,19 +393,31 @@ public final class Node {
         if (c.parent != null || c.mounted) throw new IllegalArgumentException("Already attached");
         for (Node a = this; a != null; a = a.parent)
             if (a == c) throw new IllegalArgumentException("Cycle");
+        if (scene != null) scene.checkOwner();
         items.add(c);
         c.parent = this;
-        if (scene != null) scene.attach(c);
+        try {
+            if (scene != null) scene.attach(c);
+        } catch (RuntimeException | Error failure) {
+            items.remove(c);
+            c.parent = null;
+            throw failure;
+        }
         return invalidate();
     }
 
     public Node remove(Node c) {
+        if (scene != null) scene.checkOwner();
         if (items.remove(c)) {
-            if (scene != null) scene.detach(c);
-            c.parent = null;
-            if (items.isEmpty() && factory == null) offset = limit = 0;
+            try {
+                if (scene != null) scene.detach(c);
+            } finally {
+                c.parent = null;
+                if (items.isEmpty() && factory == null) offset = limit = 0;
+                invalidate();
+            }
         }
-        return invalidate();
+        return this;
     }
 
     public Node invalidate() {

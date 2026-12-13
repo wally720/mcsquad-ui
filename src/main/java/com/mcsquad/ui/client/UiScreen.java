@@ -33,10 +33,13 @@ public class UiScreen extends Screen {
     public void removed() {
         minecraft.textInputManager().stopTextInput(this);
         for (EditBox box : editors.values()) if (box.isFocused()) box.setFocused(false);
-        if (scene != null) scene.close();
-        scene = null;
-        editors.clear();
-        super.removed();
+        try {
+            if (scene != null) scene.close();
+        } finally {
+            scene = null;
+            editors.clear();
+            super.removed();
+        }
     }
 
     protected final class SelectionBox extends EditBox {

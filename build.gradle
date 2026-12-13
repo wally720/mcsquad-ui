@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'com.mcsquad'
-version = '0.3.0-alpha.4'
+version = '1.0.0-beta.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
@@ -51,4 +51,11 @@ publishing {
         }
     }
     repositories { maven { url = layout.buildDirectory.dir('repository') } }
+}
+
+// Keep third-party notices in the archive outside Minecraft's lowercase asset namespace.
+processResources {
+    filesMatching(['assets/mcsquad_ui/font/LICENSE.txt', 'assets/mcsquad_ui/font/GUST-FONT-LICENSE.TXT']) {
+        path = "META-INF/licenses/" + name
+    }
 }

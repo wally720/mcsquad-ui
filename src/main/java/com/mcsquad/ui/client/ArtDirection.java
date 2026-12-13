@@ -131,7 +131,53 @@ final class ArtDirection implements NativeMenuScreen.Details {
                 title + "   /   " + slot.getItem().getCount(), 7, accent);
     }
 
+    @Override
+    public Box tooltipBox(Slot slot, Box anchor, int width, int height,
+            java.util.List<net.minecraft.network.chat.Component> lines) {
+        if (lines.size() <= 1 && (lines.isEmpty() || lines.getFirst().getString().length() < 18))
+            return NativeMenuScreen.Details.super.tooltipBox(slot, anchor, width, height);
+        return StudioFit.tooltip(anchor, width, height, 216, Math.min(height - 12, 166));
+    }
+
+    @Override
+    public int tooltipPage(Art a, Slot slot, Box b,
+            java.util.List<net.minecraft.network.chat.Component> lines, int offset) {
+        if (b.h() <= 36) return NativeMenuScreen.Details.super.tooltipPage(a, slot, b, lines, offset);
+        plate(a, b.inset(5));
+        var face = a.font(font).deriveFont(9f);
+        var rows = new java.util.ArrayList<String>();
+        var colors = new java.util.ArrayList<Integer>();
+        for (var component : lines) {
+            var color = component.getStyle().getColor();
+            for (String row : TextRows.wrap(face, a.g.getFontRenderContext(),
+                    component.getString(), Math.max(1, b.w() - 30))) {
+                rows.add(row);
+                colors.add(color == null ? ink : color.getValue() | 0xff000000);
+            }
+        }
+        int count = Math.max(1, (b.h() - 32) / 12);
+        int limit = Math.max(0, rows.size() - count);
+        int first = Math.clamp(offset, 0, limit);
+        for (int i = first; i < Math.min(rows.size(), first + count); i++) {
+            Box r = new Box(b.x()+14, b.y()+10+(i-first)*12, b.w()-28, 12);
+            a.type(r, rows.get(i), new Type(face, 9, 0, 0, START, CENTER, false, true), colors.get(i));
+        }
+        if (limit > 0) line(a, new Box(b.x()+10, b.bottom()-21, b.w()-20, 12),
+                "↕   " + (first+1) + " – " + (first+count) + " / " + rows.size(), 8, accent);
+        return limit;
+    }
+
+    public boolean customCursor() { return true; }
+
+    public void carried(Art a, net.minecraft.world.item.ItemStack stack, Box b, String text) {
+        badge(a, b, text);
+    }
+
     public void quantity(Art a, Slot slot, Box b, String text) {
+        badge(a, b, text);
+    }
+
+    private void badge(Art a, Box b, String text) {
         Box badge = new Box(b.right()-12, b.bottom()-9, 12, 9);
         a.round(badge, id == 0 ? 4 : 1, paper);
         line(a, badge, text, 8, ink);

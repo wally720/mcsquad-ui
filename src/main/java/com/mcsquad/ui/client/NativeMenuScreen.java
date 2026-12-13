@@ -26,13 +26,69 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
 
         void tooltip(Art art, Slot slot, Box area, java.util.List<Component> lines);
 
+        /** Return the maximum scroll offset after drawing the visible text. */
+        default int tooltipPage(Art art, Slot slot, Box area,
+                java.util.List<Component> lines, int offset) {
+            tooltip(art, slot, area, lines);
+            return 0;
+        }
+
+        default Box tooltipBox(Slot slot, Box anchor, int width, int height,
+                java.util.List<Component> lines) {
+            return tooltipBox(slot, anchor, width, height);
+        }
+
+        default boolean customCursor() { return false; }
+
+        default void carried(Art art, ItemStack stack, Box area, String text) {}
+
         void quantity(Art art, Slot slot, Box area, String text);
     }
 
     protected Details details() { return null; }
 
     private final Layers foreground = new Layers();
-    private Slot tip;
+    private Slot tip, previousTip;
+    private int offset, maxOffset;
+    private long previousKey;
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double dx, double dy) {
+        if (super.mouseScrolled(x, y, dx, dy)) return true;
+        if (tip == null || maxOffset == 0 || dy == 0 || !bounds(tip).contains(x, y)) return false;
+        offset = Math.clamp(offset + (dy > 0 ? -1 : 1), 0, maxOffset);
+        return true;
+    }
+
+    @Override
+    public void extractCarriedItem(GuiGraphicsExtractor g) {
+        var painter = details();
+        var stack = menu.getCarried();
+        // Minecraft owns keyboard interpolation and the private quick-craft remainder.
+        if (painter == null || !painter.customCursor() || stack.getCount() <= 1 ||
+                minecraft.getLastInputType().isKeyboard() || quickCraftSlots.size() > 1) {
+            super.extractCarriedItem(g);
+            return;
+        }
+        int x = g.mouseX() - 8, y = g.mouseY() - 8;
+        g.nextStratum();
+        g.item(stack, x, y);
+        g.itemDecorations(font, stack, x, y, "");
+        var area = new Box(0, 0, 18, 18);
+        g.pose().pushMatrix();
+        try {
+            g.pose().translate(x - 1, y - 1);
+            foreground.draw("cursor", g, area, stackKey(stack),
+                    a -> painter.carried(a, stack, area, Integer.toString(stack.getCount())));
+        } finally {
+            g.pose().popMatrix();
+        }
+    }
+
+    private long stackKey(ItemStack stack) {
+        return (artworkRevision() * 31 + ItemStack.hashItemAndComponents(stack)) * 31 + stack.getCount();
+    }
+
     private final java.util.List<SlotWidget> widgets = new java.util.ArrayList<>();
 
     @Override
@@ -91,7 +147,7 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
             if (stack.getCount() != 1 || override != null) {
                 Box area = bounds(slot);
                 foreground.draw("count/" + slot.index, g, area,
-                        31 * artworkRevision() + text.hashCode(),
+                        31 * stackKey(stack) + text.hashCode(),
                         a -> painter.quantity(a, slot, area, text));
             }
         }
@@ -104,13 +160,22 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
             super.extractRenderState(g);
             afterItems(g);
             Details painter = details();
-            if (tip == null || painter == null) return;
+            if (tip == null || painter == null) {
+                previousTip = null;
+                return;
+            }
             Slot current = tip;
             var lines = getTooltipFromItem(minecraft, current.getItem());
-            Box b = painter.tooltipBox(current, bounds(current), width, height);
+            Box b = painter.tooltipBox(current, bounds(current), width, height, lines);
             long key = (artworkRevision() * 31 + current.index) * 31 + lines.hashCode() * 31L + current.getItem().getCount();
+            if (previousTip != current || previousKey != key) offset = maxOffset = 0;
+            previousTip = current;
+            previousKey = key;
             g.nextStratum();
-            foreground.draw("tooltip", g, b, key, a -> painter.tooltip(a, current, b, lines));
+            foreground.draw("tooltip", g, b, key * 31 + offset, a -> {
+                maxOffset = Math.max(0, painter.tooltipPage(a, current, b, lines, offset));
+                offset = Math.min(offset, maxOffset);
+            });
         });
     }
 

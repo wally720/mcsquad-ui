@@ -1,8 +1,8 @@
 # API de desarrollo
 
-[Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-3/TEST_REPORT.md) · [Capacidades](phase-3/CAPABILITIES.md)
+[Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-4/TEST_REPORT.md) · [Capacidades](phase-4/CAPABILITIES.md)
 
-Añade el JAR de la alpha a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-0.3.0-alpha.4.jar')`. Mantén la apertura de pantallas en el hilo cliente.
+Añade el JAR de la beta a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-1.0.0-beta.1.jar')`. Mantén la apertura de pantallas en el hilo cliente.
 
 ```java
 import com.mcsquad.ui.*;
@@ -107,7 +107,7 @@ La lista materializa filas de altura fija, sin huecos. Guarda la selección pers
 
 `dropdown(...).paint(...).menu(19, (canvas, owner, theme, bounds, hover) -> { ... })` permite dibujar el control cerrado y el menú completo con pintores distintos. El último argumento vale −1 fuera de las opciones. El índice elegido se obtiene con `owner.index()`. Consulta [Gallery](../src/main/java/com/mcsquad/ui/client/Gallery.java) para el ejemplo con tres temas.
 
-## Composición híbrida en 0.3.0-alpha.4
+## Composición híbrida en 1.0.0-beta.1
 
 | Propietario | Punto de extensión | Invalidación |
 |---|---|---|
@@ -145,3 +145,21 @@ Surface compara los canales ya convertidos con el búfer nativo anterior para im
 Sobrescribe `details()` en NativeMenuScreen con una instancia de `NativeMenuScreen.Details`. El valor predeterminado null conserva cantidades y tooltips nativos. El contrato permite elegir el área con tooltipBox, pintar con tooltip y dibujar la cantidad mediante quantity. El pintor recibe coordenadas GUI absolutas. Declara un cuadro que incluya los márgenes de sombras. Los datos dinámicos externos requieren actualizar artworkRevision. En el ejemplo [ArtDirection](../src/main/java/com/mcsquad/ui/client/ArtDirection.java) se usan fuentes TTF y OTF, iconografía y distintas geometrías.
 
 SlotSkin controla también el resaltado y recibe el estado de puntero, foco de teclado o selección de reparto. El contorno visual y la región rectangular de interacción son independientes. Conserva la navegación y las operaciones nativas. El texto de la cantidad incluye la previsualización de reparto. Para mostrar ayuda con un objeto en el cursor se respeta la política nativa. Los componentes de tooltip no textuales requieren dibujo propio o mantener la ruta nativa.
+
+## Contrato público de beta.1
+
+La superficie soportada comprende Node y sus fábricas, Scene, Box, Pose, Responsive, Canvas, Art, TextRows, Motion, Theme, UiScreen, ArtScreen, NativeMenuScreen, Hud, Viewport y los métodos públicos de composición de Layers. Respeta sus contratos de propiedad y los [límites de compatibilidad](COMPATIBILITY.md). MCSquadUI es el punto de entrada de NeoForge. Pixels, Surface, ModelPass, Resources, MinecraftCanvas, Studio, Demo, Profiler y las clases de laboratorio o métricas son detalles de implementación aunque el cargador o un adaptador requieran visibilidad Java pública. No dependas de los nombres de las teclas, campos de Studio o rutas de pruebas en código productivo.
+
+### Propiedad
+
+Una escena y su árbol pertenecen a un hilo de UI. La biblioteca rechaza cambios de estructura y layout desde otro hilo. Otros setters y proveedores requieren la misma disciplina. Recibe datos de red en el manejador apropiado y aplica una instantánea con Minecraft.execute en cliente. Nunca compartas objetos mutables de representación entre servidor y cliente. Los callbacks de montaje y desmontaje deben ser breves y no modificar el árbol durante el recorrido. Si falla el montaje se libera lo ya montado y se propaga el error. Al cerrar se intenta liberar también a los hermanos si un callback lanza RuntimeException.
+
+### Ayuda extensa y cantidad flotante
+
+Details.tooltipBox admite una sobrecarga con las líneas completas de Minecraft. Reserva una altura acotada al viewport. Details.tooltipPage recibe la fila inicial y devuelve el máximo desplazamiento, en filas, después de pintar. TextRows.wrap(font, context, text, width) conserva saltos de línea y parte palabras largas por anchura. Usa el contexto de art.g y el mismo tamaño de fuente que al pintar. El desplazamiento se reinicia al cambiar de slot o de contenido. Los gestos nativos del slot tienen prioridad sobre la rueda. El método tooltip original sigue siendo la ruta predeterminada.
+
+Para activar la cantidad del cursor implementa juntos customCursor (true) y carried. El cuadro es local de 18 × 18 y se mueve con la pose del extractor. No cambies el ItemStack. La clave incorpora tipo, componentes, cantidad y artworkRevision. La interpolación de teclado y el reparto con más de un slot se delegan al juego para conservar el remanente exacto. Mantén la ruta nativa para tooltips no textuales que no puedas representar.
+
+### Contraste y recursos
+
+Usa Viewport.backdrop(art, box, centerARGB, edgeARGB) dentro de una capa retenida antes del pase de entidad. Invalida al cambiar la paleta. No modifica la iluminación ni el mundo. Layers conserva hasta 32 fuentes y 32 imágenes por propietario con expulsión por uso reciente. Es un límite de entradas independiente del presupuesto de píxeles. Recursos inválidos provocan un error con el identificador. Valida paquetes antes de distribuir.

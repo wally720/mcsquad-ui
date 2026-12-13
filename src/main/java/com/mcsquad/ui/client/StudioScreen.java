@@ -46,6 +46,7 @@ final class StudioScreen extends ArtScreen {
     static final int mint = 0xff69efd0, white = 0xffeff2ff, lilac = 0xffb497ff, muted = 0xffa1accb;
     private int page, index, clicks, faceId, alignment = 1, curve, model, skin;
     private double amount = .63, tracking = .02, phase;
+    private boolean contrast;
     private boolean bright = true,
             active = true,
             bold,
@@ -207,7 +208,7 @@ final class StudioScreen extends ArtScreen {
                                                                 15,
                                                                 white,
                                                                 true)),
-                                label("MCSQUAD    /    0.3").size(110, 0))
+                                label("MCSQUAD    /    1.0").size(110, 0))
                         .size(0, 25));
         body.add(row(7, preview, inspect));
         body.add(
@@ -295,6 +296,10 @@ final class StudioScreen extends ArtScreen {
                             });
                 }
                 control("Luz", () -> bright = !bright);
+                control("Contraste", () -> {
+                    contrast = !contrast;
+                    body.invalidate();
+                });
                 control("Girar / Pausa", () -> active = !active);
                 sliderControl("Zoom");
                 inspect.add(slider(.5, v -> phase = v));
@@ -539,7 +544,7 @@ final class StudioScreen extends ArtScreen {
             }
             case 6 -> {
                 if (minecraft.player == null) type(a, b, "Entra en un mundo", 12, white, true);
-                else a.paint(circle(cx, cy, 2 * r), radial(cx, cy, 2 * r, 0xff385783, 0x00101930));
+                else Viewport.backdrop(a, b, contrast ? 0xffa3c5dd : 0xff385783, 0x00101930);
             }
         }
     }

@@ -1,0 +1,25 @@
+# Recetas compilables para Codex
+
+El [proyecto independiente](../examples/consumer) resuelve la biblioteca publicada. Sus clases son la fuente compilable de estos ejemplos. Todos los métodos de pantalla se llaman en cliente y devuelven una instancia nueva. Desde un manejador de teclado que se ejecute en cliente se puede abrir una receta así
+
+```java
+Minecraft.getInstance().gui.setScreen(Recipes.phone(this::contacts, this::notes));
+```
+
+Ese fragmento de conexión presupone que el consumidor aporta ambos métodos. Las fábricas completas están en [Recipes.java](../examples/consumer/src/main/java/demo/Recipes.java). Para cada caso se indica el contrato del consumidor.
+
+| Resultado | Ejemplo compilado | Adaptación |
+|---|---|---|
+| Pantalla convencional | Recipes.conventional | Proporciona Runnable de aceptación. UiScreen gestiona teclado y ratón. |
+| Aplicación de móvil | Recipes.phone | Dos acciones abren secciones. El tema dawn define tipografía y colores. |
+| Catálogo de equipamiento | Recipes.equipment | Pasa lista y callback por índice. Se copian las pilas al abrir. Mantén el identificador del dominio en tu modelo. |
+| Editor de personaje | Recipes.character | Campo de nombre y deslizador de giro. Guarda mediante Consumer. El visor lee el jugador local, sin cambiarlo. |
+| Lista virtualizada | Recipes.equipment | virtualList crea las filas visibles con altura 22. Un índice no identifica permanentemente un nodo. Guarda selección y texto fuera de las filas. |
+| Máquina | [Machine](../examples/consumer/src/main/java/demo/Machine.java) y [Example.Keys.bind](../examples/consumer/src/main/java/demo/Example.java) | Registra el tipo común y la fábrica cliente por separado. Implementa reglas y persistencia solo en el servidor. |
+| HUD | Example.Keys.register y logout | F4 alterna una tarjeta inferior derecha. Una instancia por propietario. El identificador de capa debe ser único. |
+| Animación | Example.Screen.compose | F6 abre una pantalla con modelo y pulso local a 15 Hz. Cambia solo el área del pulso. |
+| Identidades independientes | Example.Keys.dawn y Recipes.equipment | Combina un tema con OTF y otra paleta en pantallas distintas. No hay registro de tema global obligatorio. |
+
+Para un aviso temporal añade Node.toast al panel de una pantalla y retíralo al vencer el plazo en tu código de cliente. Para un HUD de varias capas usa Hud.Overlay y omite el aviso en la siguiente composición. La biblioteca libera la capa omitida. Para atributos, encantamientos y texto extenso implementa Details.tooltipPage y conserva el orden de las líneas entregadas por Minecraft. Consulta [API](API.md) para paginación y arrastre.
+
+Compila las recetas desde la raíz con `./gradlew publish` y luego `./gradlew -p examples/consumer clean build`. Solo F4, F6 y el menú de prueba están conectados a entradas del ejemplo. Las demás fábricas son ejemplos compilados sin atajos adicionales.

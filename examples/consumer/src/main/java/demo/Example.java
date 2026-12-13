@@ -157,7 +157,7 @@ public class Example {
                                     card(label("Aurora   /   Norte"))
                                             .padding(4)
                                             .size(122, 27)
-                                            .anchor(Anchor.START, Anchor.START)
+                                            .anchor(Anchor.END, Anchor.END)
                                             .margin(8));
             }
         }

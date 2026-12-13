@@ -1,4 +1,4 @@
-# Integración de MCSquad UI 0.3.0-alpha.4
+# Integración de MCSquad UI 1.0.0-beta.1
 
 Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26.4. El [consumidor](../examples/consumer) es un proyecto Gradle separado. No requiere incluir el código fuente de la biblioteca.
 
@@ -7,12 +7,12 @@ Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26
 ```groovy
 repositories {
     maven {
-        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.3.0-alpha.4/maven/")
+        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.0-beta.1/maven/")
         content { includeGroup 'com.mcsquad' }
     }
 }
 dependencies {
-    implementation 'com.mcsquad:mcsquad-ui:0.3.0-alpha.4'
+    implementation 'com.mcsquad:mcsquad-ui:1.0.0-beta.1'
 }
 ```
 
@@ -53,8 +53,15 @@ Usa Art para trazados vectoriales cuando el backend sea ArtScreen. Las fuentes y
 
 El servidor comparte tres entradas de manzanas y una salida precargada por sesión. El cliente construye un contenedor espejo. Mantén mayPlace, quickMoveStack y las reglas del dominio en el menú. El fondo recibe Art y puede combinar máscara, degradado y fuentes empaquetadas. En SlotSkin el Canvas real es Art. En decorate añade indicadores antes del pase nativo. Para ejemplos de anclaje, notificación y aro consulta [ArtDirection](../src/main/java/com/mcsquad/ui/client/ArtDirection.java). Usa los [contratos públicos](API.md) en tus mods.
 
-## Alpha.4
+## Beta.1
 
 El [ejemplo Studio](../src/main/java/com/mcsquad/ui/client/Studio.java) reutiliza el mismo menú con un SlotSkin y un Details por tema. Elige la posición con tooltipBox y pinta el fondo, iconos y texto mediante Art. El ejemplo abrevia las líneas al título y un subtítulo de demostración. Para lore completo recorre las líneas recibidas y ajusta la altura. Usa afterItems para el visor y deja el tooltip en primer plano. Las coordenadas de la cantidad son las del slot e incluyen el margen de un punto. Los pintores no deben enviar paquetes ni cambiar pilas. Los detalles nativos se conservan si details devuelve null.
 
 En un visor llama a `view.render(g, entity, skin, 0xf000f0, sideLight)` para alternar los dos esquemas nativos de luz. La biblioteca registra ModelPass solo en cliente. Mantén el área de recorte y evita dibujar etiquetas de mundo o guías del editor sobre el modelo.
+
+## Lista de adopción
+
+1. Usa la dependencia y el descriptor exactos de esta página. Comprueba el hash con [SHA256SUMS](../artifacts/SHA256SUMS). Para comprobar la etiqueta desde el consumidor ejecuta `./gradlew -p examples/consumer clean build -PuiRepo=https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.0-beta.1/maven/`.
+2. Instala el mismo JAR de UI y el mod consumidor en la carpeta mods de los perfiles aislados. El consumidor no incorpora la biblioteca dentro de su JAR. El proyecto de ejemplo es de desarrollo, exclúyelo de producción.
+3. Comprueba el registro del menú en dedicado antes de iniciar el cliente. Arranca el cliente sin propiedades para verificar que F7 no abre Studio. En desarrollo añade -Dmcsquad.ui.studio=true a la JVM cliente.
+4. Valida un caso de [recetas](COOKBOOK.md), revisa [compatibilidad](COMPATIBILITY.md) y aplica la [migración](MIGRATION.md). Para texto largo y cantidades de cursor consulta [API](API.md).

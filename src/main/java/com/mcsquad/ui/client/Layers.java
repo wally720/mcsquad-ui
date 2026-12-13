@@ -27,8 +27,17 @@ public final class Layers implements AutoCloseable {
     private long budget = 256L << 20, reserved;
     private final ArtScreen owner;
     private long epoch = Long.MIN_VALUE;
-    private final Map<String, Font> faces = new HashMap<>();
-    private final Map<String, BufferedImage> textures = new HashMap<>();
+    static <V> Map<String, V> resourceCache() {
+        return new LinkedHashMap<>(32, .75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, V> eldest) {
+                return size() > 32;
+            }
+        };
+    }
+
+    private final Map<String, Font> faces = resourceCache();
+    private final Map<String, BufferedImage> textures = resourceCache();
 
     public Layers() {
         this(null);
@@ -94,7 +103,9 @@ public final class Layers implements AutoCloseable {
                             Minecraft.getInstance()
                                     .getResourceManager()
                                     .open(Identifier.parse(k))) {
-                        return ImageIO.read(stream);
+                        var image = ImageIO.read(stream);
+                        if (image == null) throw new java.io.IOException("Unsupported image format");
+                        return image;
                     } catch (Exception e) {
                         throw new IllegalArgumentException("Texture: " + k, e);
                     }

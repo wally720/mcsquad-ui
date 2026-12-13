@@ -54,26 +54,35 @@ public final class Surface implements AutoCloseable {
     }
 
     void update(Box b, int scale, long revision, Consumer<BufferedImage> render) {
-        int w = b.w() * scale, h = b.h() * scale;
+        if (scale < 1) throw new IllegalArgumentException("scale");
+        int w = Math.multiplyExact(b.w(), scale), h = Math.multiplyExact(b.h(), scale);
+        Math.multiplyExact(Math.multiplyExact(w, h), 4);
         if (w <= 0 || h <= 0) return;
         var device = RenderSystem.getDevice();
         boolean resize = image == null || image.getWidth() != w || image.getHeight() != h;
         if (resize) {
             close();
-            image = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-            pixels = new NativeImage(w, h, false);
-            texture =
-                    device.createTexture(() -> "MCSquad UI", 5, GpuFormat.RGBA8_UNORM, w, h, 1, 1);
-            view = device.createTextureView(texture);
-            Metrics.live++;
-            Metrics.resident += 4L * w * h;
-            row = new int[w];
-            buffer = pixels.getPixelBytes().order(java.nio.ByteOrder.LITTLE_ENDIAN).asIntBuffer();
+            try {
+                image = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+                pixels = new NativeImage(w, h, false);
+                texture =
+                        device.createTexture(() -> "MCSquad UI", 5, GpuFormat.RGBA8_UNORM, w, h, 1, 1);
+                view = device.createTextureView(texture);
+                Metrics.live++;
+                Metrics.resident += 4L * w * h;
+                row = new int[w];
+                buffer = pixels.getPixelBytes().order(java.nio.ByteOrder.LITTLE_ENDIAN).asIntBuffer();
+            } catch (RuntimeException | Error failure) {
+                close();
+                throw failure;
+            }
         }
         if (!valid || revision != stamp) {
             Metrics.invalidations++;
             Metrics.totalInvalidations++;
             long start = System.nanoTime();
+            boolean previousUpload = valid;
+            valid = false;
             render.accept(image);
             long elapsed = System.nanoTime() - start;
             Metrics.raster += elapsed;
@@ -81,7 +90,7 @@ public final class Surface implements AutoCloseable {
             Metrics.paints++;
             start = System.nanoTime();
             int[] data = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
-            boolean diff = valid && data.length >= 65536;
+            boolean diff = previousUpload && data.length >= 65536;
             if (!diff) Pixels.pack(data, row, buffer);
             long submitted = 0, bytes = 0;
             var encoder = device.createCommandEncoder();

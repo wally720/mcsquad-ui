@@ -21,6 +21,7 @@ public final class Studio {
     static final boolean enabled = Profiler.studioEnabled();
     static final Profiler stats = enabled ? new Profiler() : null;
     static String status = "F10   Exportar CSV";
+    private static final Theme HUD_THEME = enabled ? Theme.night() : null;
     private static Hud hud;
     private static int inventoryStyle, hudStyle;
 
@@ -57,7 +58,7 @@ public final class Studio {
                     Identifier.parse("mcsquad_ui:studio"),
                     g -> {
                         if (hud == null) return;
-                        hud.draw(g, Theme.night());
+                        hud.draw(g, HUD_THEME);
                         if (Minecraft.getInstance().gui.screen() == null)
                             stats.sample("hud", hud.components());
                     });

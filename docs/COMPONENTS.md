@@ -1,6 +1,6 @@
-# Componentes de la alpha
+# Componentes de 1.0.0-beta.1
 
-[Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-3/TEST_REPORT.md) · [Capacidades](phase-3/CAPABILITIES.md)
+[Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-4/TEST_REPORT.md) · [Capacidades](phase-4/CAPABILITIES.md)
 
 Todos se crean con fábricas de [Node](../src/main/java/com/mcsquad/ui/Node.java). Comparten geometría, estilo heredado y pintor reemplazable. [Ejemplo de personalización](API.md).
 
@@ -38,3 +38,7 @@ Las nueve filas anteriores enlazan su validación histórica. El catálogo actua
 Los pintores consultan `hovered()`, `pressed()`, `focused()`, `selected()` y `disabled()`. Un ancestro deshabilitado bloquea la interacción. Los tres estados de la acción están documentados en [las pruebas](phase-2/TEST_REPORT.md). Para modificar las opciones de Tabs o Dropdown crea otro grupo en lugar de alterar sus botones internos por separado.
 
 En alpha.2, ScrollView admite una [ventana de filas de altura fija](API.md#superficies-retenidas-y-listas-largas). El editor Art usa la métrica de la fuente para [selección](phase-2/alpha-2/screenshots/seleccion.png) y [cursor](phase-2/alpha-2/screenshots/cursor.png). El desplegable expone un pintor de menú y la altura de opción. Los avisos simultáneos se apilan de abajo hacia arriba a partir del anclaje elegido.
+
+## Guía de selección de beta.1
+
+Para catálogos extensos usa virtualList con filas de altura fija. En inventarios emplea SlotSkin para la geometría, Details para cantidades o texto y el menú nativo para transferencias. Usa Hud con nodos pasivos o con capas si necesitas ritmos distintos. Usa Viewport en composición para preservar objetos, equipo y materiales nativos. Los ejemplos están en [recetas](COOKBOOK.md). Los 19 controles del catálogo y estos adaptadores se versionan según [compatibilidad](COMPATIBILITY.md).

@@ -7,6 +7,12 @@ import java.util.*;
 /** One scene per screen, confined to its UI thread. */
 public final class Scene implements AutoCloseable {
     private final Node root;
+    private final Thread owner = Thread.currentThread();
+
+    void checkOwner() {
+        if (Thread.currentThread() != owner)
+            throw new IllegalStateException("Scene accessed outside its UI thread");
+    }
     private final List<Node> order = new ArrayList<>();
     private Box area;
     private Node focus, capture, modal, previous;
@@ -58,7 +64,7 @@ public final class Scene implements AutoCloseable {
     }
 
     void attach(Node n) {
-        mount(n);
+        mountSafely(n);
         reindex();
         if (modal != null && !inside(focus, modal)) {
             if (focus != null) previous = focus;
@@ -67,16 +73,36 @@ public final class Scene implements AutoCloseable {
     }
 
     private void unmount(Node n) {
-        n.children.reversed().forEach(this::unmount);
+        if (n.scene != this) return;
+        RuntimeException failure = null;
+        for (Node child : n.children.reversed()) {
+            try {
+                unmount(child);
+            } catch (RuntimeException e) {
+                if (failure == null) failure = e;
+                else if (failure != e) failure.addSuppressed(e);
+            }
+        }
+        n.textHit = null;
         n.scene = null;
         n.mounted = n.focused = n.hovered = n.pressed = false;
-        n.unmount.run();
+        try {
+            n.unmount.run();
+        } catch (RuntimeException e) {
+            if (failure == null) throw e;
+            if (failure != e) failure.addSuppressed(e);
+        }
+        if (failure != null) throw failure;
     }
 
     void detach(Node n) {
         clearInput(n);
-        unmount(n);
-        reindex();
+        if (inside(previous, n)) previous = null;
+        try {
+            unmount(n);
+        } finally {
+            reindex();
+        }
         if (modal == null && previous != null) {
             if (previous.scene == this && previous.interactive()) focus(previous);
             previous = null;
@@ -84,6 +110,7 @@ public final class Scene implements AutoCloseable {
     }
 
     private void ensure() {
+        checkOwner();
         if (root.dirty && area != null) layout(area);
     }
 
@@ -151,8 +178,21 @@ public final class Scene implements AutoCloseable {
         if (root.parent != null || root.mounted)
             throw new IllegalArgumentException("Not a free root");
         this.root = root;
-        mount(root);
+        mountSafely(root);
         reindex();
+    }
+
+    private void mountSafely(Node n) {
+        try {
+            mount(n);
+        } catch (RuntimeException | Error failure) {
+            try {
+                unmount(n);
+            } catch (RuntimeException cleanup) {
+                if (failure != cleanup) failure.addSuppressed(cleanup);
+            }
+            throw failure;
+        }
     }
 
     private void mount(Node n) {
@@ -165,13 +205,18 @@ public final class Scene implements AutoCloseable {
     @Override
     public void close() {
         if (root.scene != this) return;
-        unmount(root);
-        order.clear();
-        focus = capture = modal = previous = null;
-        hasFields = false;
+        checkOwner();
+        try {
+            unmount(root);
+        } finally {
+            order.clear();
+            focus = capture = modal = previous = null;
+            hasFields = false;
+        }
     }
 
     public void layout(Box area) {
+        checkOwner();
         if (area.equals(this.area) && !root.dirty) return;
         passes++;
         this.area = area;

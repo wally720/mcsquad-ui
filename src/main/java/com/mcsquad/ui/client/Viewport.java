@@ -13,6 +13,19 @@ import org.joml.*;
 
 /** Native GUI render pass. Rotation in radians, pixels per model unit. */
 public record Viewport(Box area, float zoom, float yaw, float pitch, int background) {
+    /** Change contrast behind a model without changing its lighting or exposure. */
+    public static void backdrop(com.mcsquad.ui.Art a, Box b, int center, int edge) {
+        if (b.w() == 0 || b.h() == 0) return;
+        int x = b.x() + b.w()/2, y = b.y() + b.h()/2;
+        float r = java.lang.Math.min(b.w(), b.h()) * .65f;
+        a.pushClip(b);
+        try {
+            a.paint(com.mcsquad.ui.Art.circle(x, y, r), com.mcsquad.ui.Art.radial(x, y, r, center, edge));
+        } finally {
+            a.popClip();
+        }
+    }
+
     public void item(GuiGraphicsExtractor g, ItemStack stack) {
         var level = Minecraft.getInstance().level;
         if (level != null) entity(g, preview(new ItemEntity(level, 0, 0, 0, stack.copy())));

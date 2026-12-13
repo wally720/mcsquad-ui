@@ -60,7 +60,10 @@ public final class Hud implements AutoCloseable {
     }
 
     public void close() {
-        if (scene != null) scene.close();
-        layers.close();
+        try {
+            if (scene != null) scene.close();
+        } finally {
+            layers.close();
+        }
     }
 }
