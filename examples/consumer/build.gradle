@@ -1,0 +1,15 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+version = '1.0.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+neoForge {
+    version = '26.4.0.0-beta'
+    mods { studio_consumer { sourceSet sourceSets.main } }
+    runs { client { client() } }
+}
+repositories {
+    maven { url = uri(findProperty('uiRepo') ?: '../../build/repository') }
+}
+dependencies { implementation 'com.mcsquad:mcsquad-ui:0.3.0-alpha.1' }

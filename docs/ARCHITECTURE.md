@@ -1,4 +1,6 @@
-# Arquitectura 0.2.0-alpha.2
+# Arquitectura 0.3.0-alpha.1
+
+[Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-3/TEST_REPORT.md) · [Capacidades](phase-3/CAPABILITIES.md)
 
 La plataforma de referencia es Minecraft 26.4 con NeoForge 26.4.0.0-beta, Java 25 y Gradle 9.2.1. MCSquad 3.22.0 se incluye en las pruebas de convivencia, fuera de las dependencias de la biblioteca.
 

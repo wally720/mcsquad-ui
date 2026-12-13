@@ -1,0 +1,41 @@
+[22:52:33] QA has the following entity data: [{count: 24, Slot: 0b, id: "minecraft:apple"}, {count: 1, Slot: 1b, id: "minecraft:diamond_chestplate"}]
+[22:52:49] QA has the following entity data: [{count: 24, Slot: 0b, id: "minecraft:apple"}]
+[22:52:58] QA has the following entity data: [{count: 24, Slot: 0b, id: "minecraft:apple"}]
+[22:52:58] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:52:58] Found 24 matching item(s) on player QA
+[22:53:03] QA has the following entity data: [{count: 24, Slot: 9b, id: "minecraft:apple"}]
+[22:53:03] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:53:03] Found 24 matching item(s) on player QA
+[22:53:08] QA has the following entity data: [{count: 8, Slot: 10b, id: "minecraft:apple"}, {count: 8, Slot: 11b, id: "minecraft:apple"}, {count: 8, Slot: 12b, id: "minecraft:apple"}]
+[22:53:08] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:53:08] Found 24 matching item(s) on player QA
+[22:53:09] QA has the following entity data: [{count: 8, Slot: 2b, id: "minecraft:apple"}, {count: 8, Slot: 11b, id: "minecraft:apple"}, {count: 8, Slot: 12b, id: "minecraft:apple"}]
+[22:53:09] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:53:09] Found 24 matching item(s) on player QA
+[22:53:13] QA has the following entity data: [{count: 8, Slot: 2b, id: "minecraft:apple"}, {count: 8, Slot: 12b, id: "minecraft:apple"}, {count: 8, Slot: 13b, id: "minecraft:apple"}]
+[22:53:13] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:53:13] Found 24 matching item(s) on player QA
+[22:53:20] QA has the following entity data: [{count: 8, Slot: 2b, id: "minecraft:apple"}, {count: 8, Slot: 12b, id: "minecraft:apple"}, {count: 8, Slot: 13b, id: "minecraft:apple"}]
+[22:53:20] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:53:20] Found 24 matching item(s) on player QA
+[22:55:51] QA has the following entity data: [{count: 8, Slot: 2b, id: "minecraft:apple"}, {count: 8, Slot: 12b, id: "minecraft:apple"}, {count: 8, Slot: 13b, id: "minecraft:apple"}]
+[22:55:51] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:55:51] Found 24 matching item(s) on player QA
+[22:55:53] QA has the following entity data: [{count: 8, Slot: 10b, id: "minecraft:apple"}, {count: 8, Slot: 12b, id: "minecraft:apple"}, {count: 8, Slot: 13b, id: "minecraft:apple"}]
+[22:55:53] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:55:53] Found 24 matching item(s) on player QA
+[22:55:56] QA has the following entity data: [{count: 8, Slot: 12b, id: "minecraft:apple"}, {count: 8, Slot: 13b, id: "minecraft:apple"}, {count: 4, Slot: 19b, id: "minecraft:apple"}, {count: 4, Slot: 20b, id: "minecraft:apple"}]
+[22:55:56] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:55:56] Found 24 matching item(s) on player QA
+[22:55:58] QA has the following entity data: [{count: 4, Slot: 0b, id: "minecraft:apple"}, {count: 8, Slot: 12b, id: "minecraft:apple"}, {count: 8, Slot: 13b, id: "minecraft:apple"}, {count: 4, Slot: 20b, id: "minecraft:apple"}]
+[22:55:58] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:55:58] Found 24 matching item(s) on player QA
+[22:56:01] QA has the following entity data: [{count: 4, Slot: 0b, id: "minecraft:apple"}, {count: 8, Slot: 12b, id: "minecraft:apple"}, {count: 8, Slot: 13b, id: "minecraft:apple"}, {count: 4, Slot: 22b, id: "minecraft:apple"}]
+[22:56:01] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:56:01] Found 24 matching item(s) on player QA
+[22:56:11] QA has the following entity data: [{count: 4, Slot: 0b, id: "minecraft:apple"}, {count: 8, Slot: 12b, id: "minecraft:apple"}, {count: 8, Slot: 13b, id: "minecraft:apple"}, {count: 4, Slot: 22b, id: "minecraft:apple"}]
+[22:56:11] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[22:56:11] Found 24 matching item(s) on player QA
+[02:21:21] QA has the following entity data: [{count: 4, Slot: 0b, id: "minecraft:apple"}, {count: 3, Slot: 1b, id: "minecraft:rotten_flesh"}, {count: 8, Slot: 12b, id: "minecraft:apple"}, {count: 8, Slot: 13b, id: "minecraft:apple"}, {count: 4, Slot: 22b, id: "minecraft:apple"}]
+[02:21:21] QA has the following entity data: {count: 1, id: "minecraft:diamond_chestplate"}
+[02:21:21] Found 24 matching item(s) on player QA

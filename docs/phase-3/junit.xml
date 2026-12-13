@@ -1,0 +1,63 @@
+<testsuites>
+  <testsuite name="com.mcsquad.ui.AlphaTwoTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-13T02:22:22.926Z" time="1.047">
+    <properties />
+    <testcase name="r01IsolatedAnimation()" classname="com.mcsquad.ui.AlphaTwoTest" time="0.078" />
+    <testcase name="r03NestedHit()" classname="com.mcsquad.ui.AlphaTwoTest" time="0.003" />
+    <testcase name="r01StaticAndObservable()" classname="com.mcsquad.ui.AlphaTwoTest" time="0.084" />
+    <testcase name="r02RGBA()" classname="com.mcsquad.ui.AlphaTwoTest" time="0.003" />
+    <testcase name="popupGeometryAndPainter()" classname="com.mcsquad.ui.AlphaTwoTest" time="0.492" />
+    <testcase name="r05Window()" classname="com.mcsquad.ui.AlphaTwoTest" time="0.006" />
+    <testcase name="r07Lifecycle()" classname="com.mcsquad.ui.AlphaTwoTest" time="0.085" />
+    <testcase name="r04FullDensity()" classname="com.mcsquad.ui.AlphaTwoTest" time="0.003" />
+    <testcase name="r06CaretAndSelection()" classname="com.mcsquad.ui.AlphaTwoTest" time="0.282" />
+  </testsuite>
+  <testsuite name="com.mcsquad.ui.CanvasTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-13T02:22:23.980Z" time="0.01">
+    <properties />
+    <testcase name="customShapeClampsSpans()" classname="com.mcsquad.ui.CanvasTest" time="0.002" />
+    <testcase name="hiddenControlsCannotActivate()" classname="com.mcsquad.ui.CanvasTest" time="0.002" />
+    <testcase name="inheritanceAndPrecedence()" classname="com.mcsquad.ui.CanvasTest" time="0.002" />
+    <testcase name="clipsUnwindOnFailure()" classname="com.mcsquad.ui.CanvasTest" time="0.002" />
+  </testsuite>
+  <testsuite name="com.mcsquad.ui.CoreTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-13T02:22:23.993Z" time="0.027">
+    <properties />
+    <testcase name="nestedClipping()" classname="com.mcsquad.ui.CoreTest" time="0.002" />
+    <testcase name="gridReflows()" classname="com.mcsquad.ui.CoreTest" time="0.001" />
+    <testcase name="overlappingButtons()" classname="com.mcsquad.ui.CoreTest" time="0.001" />
+    <testcase name="anchorsAndSpacing()" classname="com.mcsquad.ui.CoreTest" time="0.0" />
+    <testcase name="ownershipAndLifetime()" classname="com.mcsquad.ui.CoreTest" time="0.003" />
+    <testcase name="edges()" classname="com.mcsquad.ui.CoreTest" time="0.001" />
+    <testcase name="state()" classname="com.mcsquad.ui.CoreTest" time="0.007" />
+    <testcase name="flexRemainder()" classname="com.mcsquad.ui.CoreTest" time="0.001" />
+    <testcase name="captureAndKeyboard()" classname="com.mcsquad.ui.CoreTest" time="0.002" />
+    <testcase name="scrollClampsAndClips()" classname="com.mcsquad.ui.CoreTest" time="0.001" />
+  </testsuite>
+  <testsuite name="com.mcsquad.ui.PhaseTwoTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-13T02:22:24.024Z" time="0.255">
+    <properties />
+    <testcase name="stressAndInvalidation()" classname="com.mcsquad.ui.PhaseTwoTest" time="0.154" />
+    <testcase name="pressedDiffers()" classname="com.mcsquad.ui.PhaseTwoTest" time="0.009" />
+    <testcase name="timeNotFrames()" classname="com.mcsquad.ui.PhaseTwoTest" time="0.005" />
+    <testcase name="dropdownAndSlider()" classname="com.mcsquad.ui.PhaseTwoTest" time="0.002" />
+    <testcase name="dynamicTreeKeepsFieldAndFocus()" classname="com.mcsquad.ui.PhaseTwoTest" time="0.006" />
+    <testcase name="overflowReservesLast()" classname="com.mcsquad.ui.PhaseTwoTest" time="0.001" />
+    <testcase name="layersAndBlur()" classname="com.mcsquad.ui.PhaseTwoTest" time="0.008" />
+    <testcase name="modalRestoresFocus()" classname="com.mcsquad.ui.PhaseTwoTest" time="0.002" />
+    <testcase name="textLayout()" classname="com.mcsquad.ui.PhaseTwoTest" time="0.05" />
+    <testcase name="antialiasAndRadii()" classname="com.mcsquad.ui.PhaseTwoTest" time="0.004" />
+  </testsuite>
+  <testsuite name="com.mcsquad.ui.VisualRegressionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-13T02:22:24.282Z" time="0.383">
+    <properties />
+    <testcase name="nineSliceKeepsCornersAndFiltersDiffer()" classname="com.mcsquad.ui.VisualRegressionTest" time="0.002" />
+    <testcase name="shadowsRespectMask()" classname="com.mcsquad.ui.VisualRegressionTest" time="0.002" />
+    <testcase name="effectsSurviveTypographyOverride()" classname="com.mcsquad.ui.VisualRegressionTest" time="0.004" />
+    <testcase name="evidenceHasDistinctButtonSurfaces()" classname="com.mcsquad.ui.VisualRegressionTest" time="0.373" />
+  </testsuite>
+  <testsuite name="com.mcsquad.ui.client.StudioTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-13T02:22:24.667Z" time="0.02">
+    <properties />
+    <testcase name="breakpoints()" classname="com.mcsquad.ui.client.StudioTest" time="0.001" />
+    <testcase name="studioOff()" classname="com.mcsquad.ui.client.StudioTest" time="0.001" />
+    <testcase name="csvSchema()" classname="com.mcsquad.ui.client.StudioTest" time="0.005" />
+    <testcase name="relativeAndFixed()" classname="com.mcsquad.ui.client.StudioTest" time="0.001" />
+    <testcase name="catalog()" classname="com.mcsquad.ui.client.StudioTest" time="0.006" />
+    <testcase name="layerBudget()" classname="com.mcsquad.ui.client.StudioTest" time="0.001" />
+  </testsuite>
+</testsuites>

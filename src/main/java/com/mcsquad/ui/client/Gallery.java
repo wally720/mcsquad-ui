@@ -210,7 +210,7 @@ final class Gallery {
         return System.nanoTime() / 1e9;
     }
 
-    private void switchTo(int i) {
+    void switchTo(int i) {
         style = i;
         theme = themes[i];
         start = clock();

@@ -4,6 +4,13 @@ import java.lang.management.ManagementFactory;
 
 /** Render thread counters. Upload measures command submission, not device completion. */
 final class Metrics {
+    static long resident,
+            totalBytes,
+            totalPaints,
+            totalRaster,
+            totalCopy,
+            totalSubmit,
+            totalInvalidations;
     static final boolean enabled = Boolean.getBoolean("mcsquad.ui.metrics");
     static long raster, copy, submit, bytes, paints, invalidations, live, frames, last, allocated;
 

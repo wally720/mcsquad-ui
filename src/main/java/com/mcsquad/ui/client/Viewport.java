@@ -1,0 +1,72 @@
+package com.mcsquad.ui.client;
+
+import com.mcsquad.ui.Box;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+
+import org.joml.*;
+
+/** Native GUI render pass. Rotation in radians, pixels per model unit. */
+public record Viewport(Box area, float zoom, float yaw, float pitch, int background) {
+    public void item(GuiGraphicsExtractor g, ItemStack stack) {
+        var level = Minecraft.getInstance().level;
+        if (level != null) entity(g, preview(new ItemEntity(level, 0, 0, 0, stack.copy())));
+    }
+
+    /** Assign an id only to a new, detached preview. Never pass a world entity here. */
+    public static <E extends Entity> E preview(E detached) {
+        if (detached.isAddedToLevel()) throw new IllegalArgumentException("Attached entity");
+        detached.setId(-1);
+        return detached;
+    }
+
+    public void entity(GuiGraphicsExtractor g, Entity subject) {
+        render(g, subject, null, -1);
+    }
+
+    public void render(
+            GuiGraphicsExtractor g,
+            Entity subject,
+            net.minecraft.world.entity.player.PlayerSkin skin,
+            int packedLight) {
+        var state =
+                Minecraft.getInstance()
+                        .getEntityRenderDispatcher()
+                        .getRenderer(subject)
+                        .createRenderState(subject, 1);
+        if (state
+                instanceof net.minecraft.client.renderer.entity.state.ItemEntityRenderState item) {
+            item.bobOffset = 0;
+            item.shouldBob = false;
+        }
+        if (skin != null
+                && state
+                        instanceof
+                        net.minecraft.client.renderer.entity.state.AvatarRenderState avatar)
+            avatar.skin = skin;
+        if (packedLight >= 0) state.lightCoords = packedLight;
+        state.shadowPieces.clear();
+        state.outlineColor = 0;
+        if (state instanceof LivingEntityRenderState living) {
+            living.bodyRot = 180;
+            living.yRot = 0;
+        }
+        if (background != 0) g.fill(area.x(), area.y(), area.right(), area.bottom(), background);
+        var tilt = new Quaternionf().rotateX(pitch);
+        g.entity(
+                state,
+                zoom,
+                new Vector3f(0, state.boundingBoxHeight / 2, 0),
+                new Quaternionf().rotateZ((float) java.lang.Math.PI).mul(tilt).rotateY(yaw),
+                tilt,
+                area.x(),
+                area.y(),
+                area.right(),
+                area.bottom());
+    }
+}

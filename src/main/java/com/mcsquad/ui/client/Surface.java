@@ -61,21 +61,31 @@ public final class Surface implements AutoCloseable {
                     device.createTexture(() -> "MCSquad UI", 5, GpuFormat.RGBA8_UNORM, w, h, 1, 1);
             view = device.createTextureView(texture);
             Metrics.live++;
+            Metrics.resident += 4L * w * h;
             row = new int[w];
             buffer = pixels.getPixelBytes().order(java.nio.ByteOrder.LITTLE_ENDIAN).asIntBuffer();
         }
         if (!valid || revision != stamp) {
             Metrics.invalidations++;
+            Metrics.totalInvalidations++;
             long start = System.nanoTime();
             render.accept(image);
-            Metrics.raster += System.nanoTime() - start;
+            long elapsed = System.nanoTime() - start;
+            Metrics.raster += elapsed;
+            Metrics.totalRaster += elapsed;
             Metrics.paints++;
             start = System.nanoTime();
             Pixels.pack(((DataBufferInt) image.getRaster().getDataBuffer()).getData(), row, buffer);
-            Metrics.copy += System.nanoTime() - start;
+            elapsed = System.nanoTime() - start;
+            Metrics.copy += elapsed;
+            Metrics.totalCopy += elapsed;
             start = System.nanoTime();
             pixels.writeToGpuTexture(device.createCommandEncoder(), texture);
-            Metrics.submit += System.nanoTime() - start;
+            elapsed = System.nanoTime() - start;
+            Metrics.submit += elapsed;
+            Metrics.totalSubmit += elapsed;
+            Metrics.totalBytes += 4L * w * h;
+            Metrics.totalPaints++;
             Metrics.bytes += 4L * w * h;
             stamp = revision;
             valid = true;
@@ -86,6 +96,7 @@ public final class Surface implements AutoCloseable {
         valid = false;
         row = null;
         buffer = null;
+        if (view != null) Metrics.resident -= 4L * image.getWidth() * image.getHeight();
         if (view != null) Metrics.live--;
         if (view != null) view.close();
         if (texture != null) texture.close();

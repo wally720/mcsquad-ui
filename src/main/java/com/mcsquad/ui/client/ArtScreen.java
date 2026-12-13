@@ -14,7 +14,7 @@ import javax.imageio.ImageIO;
 
 /** Retains one GPU surface and caches fonts and textures for the screen lifetime. */
 public class ArtScreen extends UiScreen {
-    private final Surface surface = new Surface();
+    protected final Layers layers = new Layers(this);
     private final Map<String, Font> faces = new HashMap<>();
     private final Map<String, BufferedImage> textures = new HashMap<>();
 
@@ -143,11 +143,20 @@ public class ArtScreen extends UiScreen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
         prepare(g);
-        layer(surface, g, new Box(0, 0, width, height), revision(), a -> frame(a, g));
+        layers.begin();
+        try {
+            compose(g);
+        } finally {
+            layers.end();
+        }
+    }
+
+    protected void compose(GuiGraphicsExtractor g) {
+        layers.draw("scene", g, new Box(0, 0, width, height), revision(), a -> frame(a, g));
     }
 
     protected void resetResources() {
-        surface.close();
+        layers.close();
         faces.clear();
         textures.clear();
     }

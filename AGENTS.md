@@ -14,3 +14,9 @@
 - Muta hijos entre recorridos. Comprueba foco, captura, invalidación y limpieza del editor al retirar nodos. Al cambiar la entrada prueba clic y escritura en una sola secuencia. Conserva la licencia de las fuentes.
 - Verifica el botón normal, hover y pulsado en la misma región. `VisualRegressionTest` lee PNG reales de Fase 2. Si cambian coordenadas de referencia documenta la nueva región.
 - Distingue mediciones de CPU, trazas del cliente, pruebas sin juego y evaluación visual. Identifica GPU, backend, escala efectiva y JAR probado. Evita prometer rendimiento de producción a partir de llvmpipe.
+
+## Fase 3 · 0.3.0-alpha.1
+
+- Studio es opcional. Conserva el acceso de desarrollo por propiedad y las suscripciones restringidas al cliente. Prueba F7–F10 en un mundo aislado.
+- Mantén el identificador de versión en Gradle. Ejecuta publish para el Maven local y comprueba el consumidor con un build independiente.
+- Verifica el JAR, la etiqueta, la distribución Maven y las trazas. Conserva las comprobaciones de inventario en el servidor y separa buffers nativos de estimaciones gráficas.

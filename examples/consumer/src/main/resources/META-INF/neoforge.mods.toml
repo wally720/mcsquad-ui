@@ -1,0 +1,10 @@
+license="All Rights Reserved"
+[[mods]]
+modId="studio_consumer"
+version="1.0.0"
+displayName="MCSquad UI Consumer"
+[[dependencies.studio_consumer]]
+modId="mcsquad_ui"
+type="required"
+versionRange="[0.3.0-alpha.1]"
+side="BOTH"

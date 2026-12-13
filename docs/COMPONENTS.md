@@ -1,5 +1,7 @@
 # Componentes de la alpha
 
+[Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-3/TEST_REPORT.md) · [Capacidades](phase-3/CAPABILITIES.md)
+
 Todos se crean con fábricas de [Node](../src/main/java/com/mcsquad/ui/Node.java). Comparten geometría, estilo heredado y pintor reemplazable. [Ejemplo de personalización](API.md).
 
 | Control | Fábrica | Comportamiento y alcance | Evidencia |

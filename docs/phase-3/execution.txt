@@ -1,0 +1,20 @@
+[clean build publish]
+BUILD SUCCESSFUL in 32s
+[consumer]
+BUILD SUCCESSFUL in 9s
+[server]
+		MCSquad 3.22.0 (mcsquad)
+		MCSquad UI 0.3.0-alpha.1 (mcsquad_ui)
+[02:20:47] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.321s)! For help, type "help"
+[02:24:09] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: There are 1 of a max of 20 players online: QA
+[02:24:09] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+BUILD SUCCESSFUL in 4m 3s
+[client]
+ - mcsquad (jar(mods/mcsquad-neoforge-26.4-3.22.0.jar))
+ - mcsquad_ui (jar(mods/mcsquad-ui-0.3.0-alpha.1.jar))
+ - studio_consumer (jar(mods/studio-consumer-1.0.0.jar))
+[02:20:46] [Render thread/INFO] [minecraft/Minecraft]: Using graphics backend Vulkan, using drivers: 1.4.305 llvmpipe Mesa 25.0.7-2+deb13u1 (LLVM 19.1.7)
+[02:24:26] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[hash]
+f462b64e4d8bb6ddac2a3ed9aa4fbe5d5109effb12af0e80ee9b282e22908665  artifacts/mcsquad-ui-0.3.0-alpha.1.jar
+f462b64e4d8bb6ddac2a3ed9aa4fbe5d5109effb12af0e80ee9b282e22908665  run/jar/mods/mcsquad-ui-0.3.0-alpha.1.jar

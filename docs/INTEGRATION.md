@@ -1,0 +1,48 @@
+# Integración de MCSquad UI 0.3.0-alpha.1
+
+Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26.4. El [consumidor](../examples/consumer) es un proyecto Gradle separado. No requiere incluir el código fuente de la biblioteca.
+
+## Dependencia Maven
+
+```groovy
+repositories {
+    maven {
+        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.3.0-alpha.1/maven/")
+        content { includeGroup 'com.mcsquad' }
+    }
+}
+dependencies {
+    implementation 'com.mcsquad:mcsquad-ui:0.3.0-alpha.1'
+}
+```
+
+La etiqueta contiene un repositorio Maven estático para esa versión exacta. En desarrollo local, desde la raíz de este repositorio ejecuta lo siguiente.
+
+```sh
+./gradlew clean build publish
+./gradlew -p examples/consumer clean build
+./gradlew -p examples/consumer runClient
+```
+
+El primer comando publica en build/repository del proyecto. El consumidor usa ese directorio salvo que se pase `-PuiRepo=URL`. F6 abre el ejemplo desde el mundo. En distribución instala ambos mods y declara la dependencia del [descriptor de ejemplo](../examples/consumer/src/main/resources/META-INF/neoforge.mods.toml). No se empaqueta Minecraft ni MCSquad en el JAR. Mantén las referencias a pantallas, entidades de cliente y render en clases de cliente.
+
+## Pintores y capas
+
+El [ejemplo completo](../examples/consumer/src/main/java/demo/Example.java) compone un árbol retenido y un pulso de 48 × 24. Extiende ArtScreen y sobrescribe compose. Llama a super.compose(g) para la escena principal. Después puedes intercalar llamadas a layers.draw y al extractor nativo. Cada clave se usa una vez por extracción. Pasa la misma revisión mientras el contenido siga vigente. Cambia la revisión ante cambios externos, incluidos los temas del consumidor. La posición y la densidad también invalidan una capa. El pintor recibe coordenadas globales. Surface sube la capa entera cuando cambia, así que delimita las animaciones al área que ocupan.
+
+```java
+Node accent = Node.button("Probar", this::runDemo).paint((canvas, node, theme) -> {
+    int fill = node.pressed() ? theme.edge() : theme.accent();
+    canvas.frame(node.bounds(), 6, node.focused() ? theme.ink() : fill, fill);
+    canvas.text(node.bounds(), node.caption(), theme.font(), theme.panel(), 1);
+});
+```
+
+Usa Art para trazados vectoriales cuando el backend sea ArtScreen. Las fuentes y texturas se resuelven por identificador de recurso y se invalidan tras recarga. La reserva predeterminada de Layers es 256 MiB por pantalla. `layers.budget(bytes)` configura el techo estimado de las capas solicitadas por fotograma. `Layers.estimate(box, density)` presupone tres copias RGBA. Superar el límite produce una excepción antes de la nueva reserva. Dimensiona el conjunto con antelación. Recursos auxiliares, driver y solapamiento transitorio del cambio de escena quedan fuera de esa cuenta. Una capa ausente se libera al finalizar la composición. Se liberan todas al cerrar o recargar.
+
+## Inventario, visor y HUD
+
+- [NativeMenuScreen](../src/main/java/com/mcsquad/ui/client/NativeMenuScreen.java) recibe el menú sincronizado del juego. Para un menú registrado, úsalo en la fábrica de pantalla de ese MenuType con el menú y el inventario que Minecraft entrega. El pintor de slot recibe coordenadas absolutas y hover. Conserva posiciones, widgets, cantidades, tooltip y eventos nativos. Nunca cambies el ItemStack desde ese pintor. El [laboratorio](../src/main/java/com/mcsquad/ui/client/Studio.java) abre el inventario de supervivencia solo si es el menú activo.
+- [Viewport](../src/main/java/com/mcsquad/ui/client/Viewport.java) acepta caja, zoom en píxeles lógicos por unidad, yaw y pitch en radianes y fondo ARGB. Usa entity(g, player) para el avatar equipado. Para una entidad recién construida y separada del mundo llama a Viewport.preview una sola vez. Para objetos o bloques con forma de ítem usa item(g, stack) o conserva una ItemEntity de previsualización. render permite sustituir PlayerSkin y la luz empaquetada del estado. El renderer decide si respeta esa luz.
+- [Hud](../src/main/java/com/mcsquad/ui/client/Hud.java) conserva una Scene para controles pasivos. Registra su draw en RegisterGuiLayersEvent con un nombre propio. Ancla el nodo raíz, por ejemplo con `anchor(END, START).margin(10)`. Llama a close cuando dejes de mostrarlo. Para notificaciones controla el tiempo de vida desde el propietario.
+- [Responsive](../src/main/java/com/mcsquad/ui/Responsive.java) resuelve medidas lógicas. `fixed(180)` limita la caja al espacio disponible. `new Responsive(.2, 80, 160).resolve(width)` da un quinto del espacio con límites. `flow(width, 480, 6, children)` construye fila o columna en el punto de corte y `fit(area, 640, 360)` calcula el factor proporcional. Vuelve a resolver en init o al redimensionar. El layout no cambia la escala global del usuario.

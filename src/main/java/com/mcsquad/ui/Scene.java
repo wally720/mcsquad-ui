@@ -17,6 +17,10 @@ public final class Scene implements AutoCloseable {
         return hasFields;
     }
 
+    public int components() {
+        return order.size();
+    }
+
     public int layoutPasses() {
         return passes;
     }
