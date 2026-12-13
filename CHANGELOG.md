@@ -1,6 +1,16 @@
-# MCSquad UI 1.0.0-rc.1
+# MCSquad UI
 
-Candidata a publicación estable, pendiente de revisión independiente.
+## 1.0.0 estable · 13 de diciembre de 2026
+
+Promoción de la candidata aprobada 72046c8. Se actualizan versión, metadatos de distribución y documentación. El motor, la API, los recursos y las dependencias se conservan.
+
+Usa `com.mcsquad:mcsquad-ui:1.0.0` con Minecraft 26.4, NeoForge 26.4.0.0-beta y Java 25. La compilación utiliza Gradle 9.2.1.
+
+[Distribución](maven/com/mcsquad/mcsquad-ui/1.0.0/) · [Migración](docs/MIGRATION.md) · [Validación y comparación](docs/RELEASE-1.0.0.md)
+
+## MCSquad UI 1.0.0-rc.1
+
+Revisión independiente favorable. Promovida a 1.0.0.
 
 * NativeMenuScreen admite controles de acción opcionales con pintura de Scene, navegación, ayudas y narración de Button. El adaptador ignora la repetición de tecla y protege las áreas de ranuras.
 * MenuLayout ofrece márgenes, panel visible, espacio disponible y conversión local. El constructor anterior conserva exactamente los márgenes de beta.2.

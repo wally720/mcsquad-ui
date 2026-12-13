@@ -17,4 +17,10 @@
 
 ## Adopción y estabilización
 
-Fases 0–4 aprobadas. Fases 5.1 y 5.2 aprobadas técnica y artísticamente en Café de Origen. Fase 5.3 completada, pendiente de revisión independiente de [1.0.0-rc.1](rc1/RESULTS.md). La publicación de 1.0.0 queda pendiente de esa revisión. Las regiones sucias, texto enriquecido, indicadores especializados y otras plataformas quedan para evaluación posterior.
+Fases 0–4 aprobadas. Fases 5.1 y 5.2 aprobadas técnica y artísticamente en Café de Origen.
+
+* 5.3 aprobada tras la revisión independiente de [1.0.0-rc.1](rc1/RESULTS.md).
+* 5.4 completada con la [publicación estable de 1.0.0](RELEASE-1.0.0.md).
+* 5.5 pendiente. Se ejecutará desde Café de Origen.
+
+Las regiones sucias, el texto enriquecido, los indicadores especializados y otras plataformas quedan para evaluación posterior.

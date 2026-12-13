@@ -2,7 +2,7 @@
 
 [Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-4/TEST_REPORT.md) · [Capacidades](phase-4/CAPABILITIES.md)
 
-Añade el JAR de la candidata a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-1.0.0-rc.1.jar')`. Mantén la apertura de pantallas en el hilo cliente.
+Añade el JAR estable 1.0.0 a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-1.0.0.jar')`. Mantén la apertura de pantallas en el hilo cliente.
 
 ```java
 import com.mcsquad.ui.*;
@@ -107,7 +107,7 @@ La lista materializa filas de altura fija, sin huecos. Guarda la selección pers
 
 `dropdown(...).paint(...).menu(19, (canvas, owner, theme, bounds, hover) -> { ... })` permite dibujar el control cerrado y el menú completo con pintores distintos. El último argumento vale −1 fuera de las opciones. El índice elegido se obtiene con `owner.index()`. Consulta [Gallery](../src/main/java/com/mcsquad/ui/client/Gallery.java) para el ejemplo con tres temas.
 
-## Composición híbrida en 1.0.0-rc.1
+## Composición híbrida en 1.0.0
 
 | Propietario | Punto de extensión | Invalidación |
 |---|---|---|
@@ -146,7 +146,7 @@ Sobrescribe `details()` en NativeMenuScreen con una instancia de `NativeMenuScre
 
 SlotSkin controla también el resaltado y recibe el estado de puntero, foco de teclado o selección de reparto. El contorno visual y la región rectangular de interacción son independientes. Conserva la navegación y las operaciones nativas. El texto de la cantidad incluye la previsualización de reparto. Para mostrar ayuda con un objeto en el cursor se respeta la política nativa. Los componentes de tooltip no textuales requieren dibujo propio o mantener la ruta nativa.
 
-## Contrato público de rc.1
+## Contrato público de 1.0.0
 
 La superficie soportada comprende Node y sus fábricas, Scene, Box, Pose, Responsive, Canvas, Art, TextRows, Motion, Theme, UiScreen, ArtScreen, MenuLayout, NativeMenuScreen, Hud, Viewport y los métodos públicos de composición de Layers. Respeta sus contratos de propiedad y los [límites de compatibilidad](COMPATIBILITY.md). MCSquadUI es el punto de entrada de NeoForge. Pixels, Surface, ModelPass, Resources, MinecraftCanvas, Studio, Demo, Profiler y las clases de laboratorio o métricas son detalles de implementación aunque el cargador o un adaptador requieran visibilidad Java pública. No dependas de los nombres de las teclas, campos de Studio o rutas de pruebas en código productivo.
 
@@ -176,7 +176,7 @@ int text = inherited == null ? theme.ink()
 
 La función devuelve ARGB opaco. Conserva el RGB si alcanza 4,5 a 1 frente a ambos extremos y queda en el mismo lado del intervalo de luminancias. Si falla, mezcla hacia la tinta en pasos de 1/32. El último recurso es la tinta del tema. Elige una tinta legible en todo el fondo. Para texturas, transparencias o degradados no monótonos valida el resultado compuesto. Studio usa el estilo de cada línea y ajusta también el pie de página. El reparto múltiple de objetos mantiene el contador nativo.
 
-## Inventarios en rc.1
+## Inventarios en 1.0.0
 
 En UiScreen y ArtScreen, Scene controla el árbol, el foco y la captura. Un inventario tiene un único dueño de entrada, AbstractContainerScreen. Registra el menú en común y la pantalla en cliente. El servidor valida cada operación. Consulta el [ejemplo compilable](../examples/consumer/src/main/java/demo/MenuExample.java).
 

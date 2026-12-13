@@ -1,9 +1,9 @@
 # MCSquad UI
 
-Biblioteca gráfica de MCSquad para Minecraft **26.4**, NeoForge **26.4.0.0-beta**, Java **25** y Gradle **9.2.1**. La versión **1.0.0-rc.1** ofrece 19 componentes, árbol dinámico y dos rutas de dibujo. La fase 4 se probó con MCSquad **3.22.0** como referencia opcional.
+Biblioteca gráfica de MCSquad para Minecraft **26.4**, NeoForge **26.4.0.0-beta**, Java **25** y Gradle **9.2.1**. La versión estable **1.0.0** ofrece 19 componentes, árbol dinámico y dos rutas de dibujo. La fase 4 se probó con MCSquad **3.22.0** como referencia opcional.
 
-[Descargar JAR](https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.0-rc.1/artifacts/mcsquad-ui-1.0.0-rc.1.jar) · [SHA-256](artifacts/SHA256SUMS) · [Pruebas y dictamen](docs/rc1/RESULTS.md) · [Capacidades de referencia](docs/phase-4/CAPABILITIES.md)
-**Fases 0–4 aprobadas. Adopción 5.1 y 5.2 aprobada técnica y artísticamente. Fase 5.3 completada, pendiente de revisión independiente.** F8 abre sucesivamente Brisa, El relicario y Núcleo. F9 alterna la visibilidad y cambia el diseño en cada activación. [Capturas](docs/beta2/images) · [Comparaciones](docs/beta2/RESULTS.md)
+[Descargar JAR](https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.0/artifacts/mcsquad-ui-1.0.0.jar) · [SHA-256](artifacts/SHA256SUMS) · [Pruebas y dictamen](docs/RELEASE-1.0.0.md) · [Capacidades de referencia](docs/phase-4/CAPABILITIES.md)
+**Fases 0–4 aprobadas. Adopción 5.1 y 5.2 aprobada técnica y artísticamente. Fase 5.3 aprobada tras revisión independiente. Fase 5.4 completada con la publicación estable de 1.0.0.** F8 abre sucesivamente Brisa, El relicario y Núcleo. F9 alterna la visibilidad y cambia el diseño en cada activación. [Capturas](docs/beta2/images) · [Comparaciones](docs/beta2/RESULTS.md)
 [Guía para Codex](AGENTS.md) · [Recetas compilables](docs/COOKBOOK.md) · [Migración](docs/MIGRATION.md) · [Compatibilidad](docs/COMPATIBILITY.md) · [Matriz de beta.1](docs/phase-4/CAPABILITIES.md) · [Límites](docs/LIMITATIONS.md)
 
 ## UI Studio
@@ -35,7 +35,7 @@ En Windows utiliza `gradlew.bat`. El JAR queda en `build/libs/`. Para abrir auto
 
 Prueba el campo de nombre, las pestañas, el menú y el deslizador. Desmarca Resplandor para bloquear el deslizador. Vista previa abre el panel de materiales. Pulsa el emblema para mostrar una notificación. Tab y Mayús+Tab cambian el foco. Esc cierra el menú, el diálogo o la pantalla. Para comprobar el lado dedicado usa `./gradlew runServer` en un perfil de prueba aislado.
 
-El extractor nativo sigue disponible. La ruta Art utiliza Java2D del JDK y una textura de Minecraft por superficie. El cliente de QA utilizó Vulkan por CPU. Revisa [rendimiento](docs/beta2/RESULTS.md) y [limitaciones](docs/LIMITATIONS.md) antes de integrar esta candidata.
+El extractor nativo sigue disponible. La ruta Art utiliza Java2D del JDK y una textura de Minecraft por superficie. El cliente de QA utilizó Vulkan por CPU. Revisa [rendimiento](docs/beta2/RESULTS.md) y [limitaciones](docs/LIMITATIONS.md) antes de integrar esta versión estable.
 
 [Arquitectura](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Componentes](docs/COMPONENTS.md) · [Hoja de ruta](docs/ROADMAP.md) · [Fase 1](docs/phase-1/TEST_REPORT.md)
 
