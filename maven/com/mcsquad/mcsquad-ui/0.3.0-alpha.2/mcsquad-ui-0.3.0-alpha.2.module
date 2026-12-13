@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.mcsquad",
+    "module": "mcsquad-ui",
+    "version": "0.3.0-alpha.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.2.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "mcsquad-ui-0.3.0-alpha.2.jar",
+          "url": "mcsquad-ui-0.3.0-alpha.2.jar",
+          "size": 1007885,
+          "sha512": "5bb086bb31a1b6a0bd22fcc057d3529503f9f1ff5d27c77d353609ae7a80f70c89b163e4299baf4525ff9b1122a6c8138a652ff61989dcd69d1635cb7fd8bd05",
+          "sha256": "4e93407acee62b4bba537754b662f2f8de08fc4d7713afa09a4c92c3a7fa69b4",
+          "sha1": "b5e1a41165354adeae57cc2c297402a759d047e3",
+          "md5": "52b96520df3d267047b97aa3354bc532"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "mcsquad-ui-0.3.0-alpha.2.jar",
+          "url": "mcsquad-ui-0.3.0-alpha.2.jar",
+          "size": 1007885,
+          "sha512": "5bb086bb31a1b6a0bd22fcc057d3529503f9f1ff5d27c77d353609ae7a80f70c89b163e4299baf4525ff9b1122a6c8138a652ff61989dcd69d1635cb7fd8bd05",
+          "sha256": "4e93407acee62b4bba537754b662f2f8de08fc4d7713afa09a4c92c3a7fa69b4",
+          "sha1": "b5e1a41165354adeae57cc2c297402a759d047e3",
+          "md5": "52b96520df3d267047b97aa3354bc532"
+        }
+      ]
+    }
+  ]
+}

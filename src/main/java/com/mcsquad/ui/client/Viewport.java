@@ -29,6 +29,14 @@ public record Viewport(Box area, float zoom, float yaw, float pitch, int backgro
         render(g, subject, null, -1);
     }
 
+    /** Post-composition exposure for renderers that ignore packed light. Applies to this box. */
+    public void exposure(GuiGraphicsExtractor g, float factor) {
+        if (!(factor >= 0 && factor <= 1)) throw new IllegalArgumentException("exposure");
+        if (factor == 1) return;
+        g.nextStratum();
+        g.fill(area.x(), area.y(), area.right(), area.bottom(), java.lang.Math.round(255 * (1 - factor)) << 24);
+    }
+
     public void render(
             GuiGraphicsExtractor g,
             Entity subject,
@@ -49,7 +57,6 @@ public record Viewport(Box area, float zoom, float yaw, float pitch, int backgro
                         instanceof
                         net.minecraft.client.renderer.entity.state.AvatarRenderState avatar)
             avatar.skin = skin;
-        if (packedLight >= 0) state.lightCoords = packedLight;
         state.shadowPieces.clear();
         state.outlineColor = 0;
         if (state instanceof LivingEntityRenderState living) {
@@ -68,5 +75,7 @@ public record Viewport(Box area, float zoom, float yaw, float pitch, int backgro
                 area.y(),
                 area.right(),
                 area.bottom());
+        // 26.4 entity() sets full brightness before queuing this same state by reference.
+        if (packedLight >= 0) state.lightCoords = packedLight;
     }
 }

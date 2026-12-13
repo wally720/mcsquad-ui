@@ -2,7 +2,7 @@
 
 [Integración, capas y API nativa](INTEGRATION.md) · [Studio](phase-3/TEST_REPORT.md) · [Capacidades](phase-3/CAPABILITIES.md)
 
-Añade el JAR de la alpha a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-0.3.0-alpha.1.jar')`. Mantén la apertura de pantallas en el hilo cliente.
+Añade el JAR de la alpha a las dependencias del entorno NeoForge del consumidor y carga el mod `mcsquad_ui` al ejecutar. Para un proyecto Gradle local puedes usar `implementation files('libs/mcsquad-ui-0.3.0-alpha.2.jar')`. Mantén la apertura de pantallas en el hilo cliente.
 
 ```java
 import com.mcsquad.ui.*;
@@ -106,3 +106,30 @@ La lista materializa filas de altura fija, sin huecos. Guarda la selección pers
 `Pose` aplica traslación, escala positiva uniforme y giro sobre el centro. `local` y `screen` convierten puntos. `layeredTransform` reserva la invalidación para el propietario de una capa animada independiente. No lo uses si el nodo se pinta en la superficie estática. Las operaciones directas sobre Graphics2D siguen siendo decorativas.
 
 `dropdown(...).paint(...).menu(19, (canvas, owner, theme, bounds, hover) -> { ... })` permite dibujar el control cerrado y el menú completo con pintores distintos. El último argumento vale −1 fuera de las opciones. El índice elegido se obtiene con `owner.index()`. Consulta [Gallery](../src/main/java/com/mcsquad/ui/client/Gallery.java) para el ejemplo con tres temas.
+
+## Composición híbrida en 0.3.0-alpha.2
+
+| Propietario | Punto de extensión | Invalidación |
+|---|---|---|
+| ArtScreen | compose(g), llama primero a super | La escena calcula su revisión. |
+| NativeMenuScreen | background(Art, Box, Theme), SlotSkin y decorate(g, panel) | Fondo retenido. Los slots siguen actividad y puntero. Sobrescribe artworkRevision() para datos externos, tema o contenido de pilas si condicionan el dibujo. |
+| Hud(Node) | draw(g, theme) | Revisión de escena y tema. La superficie cubre la caja raíz, incluye margen interno para sombras. |
+| Hud(Overlay) | (layers, g, screen) | Elige still para placas y animate para pulsos. Recalcula anclas desde screen. |
+
+Cada propietario abre y cierra la composición. Para un propietario externo conserva un único `Layers`, llama a `frame(() -> ...)` por extracción y a `close()` al salir. En cada composición usa nombres únicos estables. Ejemplo dentro de un Overlay con un anclaje superior derecho
+
+```java
+Hud badge = new Hud((layers, g, screen) -> {
+    Box b = new Box(screen.right() - 106, 8, 98, 24);
+    layers.still("badge", g, b, a -> a.round(b, 8, 0xce233459));
+    Box led = new Box(b.x()+6, b.y()+8, 8, 8);
+    layers.animate("led", g, led, 12, a ->
+        a.round(led, 4, (System.nanoTime()/500000000L & 1) == 0 ? 0xffafffee : 0xff357979));
+});
+```
+
+animate admite 1–240 intervalos por segundo. Para cambios discretos usa draw con una revisión ligada al valor. Al cambiar la caja o la escala se vuelve a pintar. No coloques acciones de juego en pintores retenidos. La recarga descarta fuentes, imágenes y superficies. El presupuesto cubre buffers de píxeles estimados por propietario. Consulta limited() y reduce efectos opcionales si se alcanza.
+
+### Exposición del visor
+
+Minecraft 26.4 fija luz completa en GuiGraphicsExtractor.entity. Viewport.render restaura el valor solicitado en el estado encolado. Algunos pases siguen sin mostrar diferencias. Para atenuar de forma explícita llama después a `view.exposure(g, .62f)`. Acepta factores de 0 (negro) a 1 (sin cambio). Usa una nueva capa de composición nativa y oscurece también el fondo dentro de la caja. Dibuja las etiquetas después. No cambia la iluminación del mundo.

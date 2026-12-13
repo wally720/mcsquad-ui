@@ -46,7 +46,13 @@ final class StudioScreen extends ArtScreen {
     static final int mint = 0xff69efd0, white = 0xffeff2ff, lilac = 0xffb497ff, muted = 0xffa1accb;
     private int page, index, clicks, faceId, alignment = 1, curve, model, skin;
     private double amount = .63, tracking = .02, phase;
-    private boolean active = true, bold, disabled, selected, glow = true, texture = true;
+    private boolean bright = true,
+            active = true,
+            bold,
+            disabled,
+            selected,
+            glow = true,
+            texture = true;
     private long last, frameId;
     private final Node body = column(6),
             side = column(4),
@@ -274,15 +280,17 @@ final class StudioScreen extends ArtScreen {
                 inspect.add(label("F8   /   mundo"));
             }
             case 6 -> {
-                for (int i = 0; i < 4; i++) {
+                for (int i = 0; i < 6; i++) {
                     int j = i;
                     control(
-                            List.of("Jugador", "Entidad", "Bloque", "Objeto").get(i),
+                            List.of("Jugador", "Entidad", "Bloque", "Prisma", "Skin", "Equipo")
+                                    .get(i),
                             () -> {
                                 model = j;
                                 subject = null;
                             });
                 }
+                control("Luz", () -> bright = !bright);
                 control("Girar / Pausa", () -> active = !active);
                 sliderControl("Zoom");
                 inspect.add(slider(.5, v -> phase = v));
@@ -442,11 +450,16 @@ final class StudioScreen extends ArtScreen {
                 if (glow)
                     a.paint(circle(cx, cy, 2 * r), radial(cx, cy, 2 * r, 0xff765be0, 0x00212147));
                 var path = corners(new Box(12, 12, 104, 104), 28, 6, 28, 6);
-                var shadow = shadow(128, 128, path, 0xcc000000, 0, 5, 6, false);
+                var shadow = shadow(128, 128, path, 0x79000000, 0, 3, 6, false);
                 Box tile = new Box(cx - 2 * r, cy - r, 2 * r, 2 * r);
-                a.nine(tile.inset(-3), shadow, 38, r / 2, true);
+                a.nine(tile.inset(-Math.min(3, r / 10)), shadow, 38, Math.min(13, r / 2), true);
                 a.paint(
-                        corners(tile.inset(5), 18, 4, 18, 4),
+                        corners(
+                                tile.inset(Math.min(5, r / 8)),
+                                Math.min(18, r / 2),
+                                4,
+                                Math.min(18, r / 2),
+                                4),
                         linear(tile.x(), tile.y(), cx, cy + r, mint, lilac));
                 Box orb = new Box(cx, cy - r, 2 * r, 2 * r);
                 if (texture) a.image(orb, mask(icons[0], circle(128, 128, 118)), true);
@@ -467,8 +480,8 @@ final class StudioScreen extends ArtScreen {
                 a.type(
                         inner,
                         "Árbol de luz\n"
-                            + "¿Dónde nacen las estrellas? La brújula señala el sur. Pingüino,"
-                            + " café, corazón. 0123456789",
+                                + "¿Dónde nacen las estrellas? La brújula señala el sur. Pingüino,"
+                                + " café, corazón. 0123456789",
                         new Type(
                                 bold ? f.deriveFont(Font.BOLD) : f,
                                 8 + (float) amount * 13,
@@ -581,23 +594,6 @@ final class StudioScreen extends ArtScreen {
     }
 
     private void motion(Art a, Box b) {
-        Motion.particles(
-                65,
-                phase * 6,
-                (x, y, o, i) ->
-                        a.paint(
-                                circle(b.x() + x * b.w(), b.y() + y * b.h(), i % 4 == 0 ? 1.5 : .7),
-                                rgba(Motion.color(0xffffff, mint, o))));
-        a.transformed(
-                shift.bounds(),
-                shift.pose(),
-                () -> {
-                    a.round(
-                            shift.bounds(),
-                            7,
-                            shift.pressed() ? white : shift.hovered() ? lilac : mint);
-                    type(a, shift.bounds(), "Pulsa", 10, theme.panel(), true);
-                });
         type(
                 a,
                 new Box(b.x(), b.bottom() - 22, b.w(), 18),
@@ -610,12 +606,57 @@ final class StudioScreen extends ArtScreen {
                 true);
     }
 
+    private void particles(GuiGraphicsExtractor g, Box b) {
+        g.enableScissor(b.x(), b.y(), b.right(), b.bottom());
+        try {
+            var sheet =
+                    layers.atlas(
+                            "dots",
+                            new Box(0, 0, 8, 128),
+                            a -> {
+                                for (int i = 0; i < 32; i++)
+                                    for (int j = 0; j < 2; j++)
+                                        a.paint(
+                                                circle(j * 4 + 2, 4 * i + 2, j == 0 ? 1.5 : .7),
+                                                rgba(Motion.color(0xffffff, mint, i / 31.)));
+                            });
+            if (sheet != null)
+                Motion.particles(
+                        65,
+                        phase * 6,
+                        (x, y, o, i) -> {
+                            var m = g.pose();
+                            m.pushMatrix();
+                            try {
+                                m.translate(
+                                        (float) (b.x() + x * b.w() - 2),
+                                        (float) (b.y() + y * b.h() - 2));
+                                int opacity = (int) Math.round(o * 31);
+                                float u = i % 4 == 0 ? 0 : .5f;
+                                sheet.blit(
+                                        g,
+                                        new Box(0, 0, 4, 4),
+                                        true,
+                                        u,
+                                        opacity / 32f,
+                                        u + .5f,
+                                        (opacity + 1) / 32f);
+                            } finally {
+                                m.popMatrix();
+                            }
+                        });
+        } finally {
+            g.disableScissor();
+        }
+    }
+
     private void viewport(GuiGraphicsExtractor g, Box b) {
         if (minecraft.player == null) return;
         if (subject == null)
             subject =
                     switch (model) {
                         case 0 -> minecraft.player;
+                        case 4, 5 -> Specimen.avatar(model == 5);
                         case 1 -> Viewport.preview(new Cow(EntityTypes.COW, minecraft.level));
                         default ->
                                 Viewport.preview(
@@ -624,12 +665,27 @@ final class StudioScreen extends ArtScreen {
                                                 0,
                                                 0,
                                                 0,
-                                                (model == 2 ? Items.CRAFTING_TABLE : Items.DIAMOND)
-                                                        .getDefaultInstance()));
+                                                model == 2
+                                                        ? Items.CRAFTING_TABLE.getDefaultInstance()
+                                                        : Specimen.prism()));
                     };
         float size =
-                (float) (Math.min(b.w(), b.h()) * (.22 + amount * .35) * (model >= 2 ? 2.4 : 1));
-        new Viewport(b, size, (float) (phase * 2 * Math.PI), -.12f, 0).entity(g, subject);
+                (float)
+                        (Math.min(b.w(), b.h())
+                                * (.22 + amount * .35)
+                                * (model == 2 ? 2.4 : model == 3 ? .95 : 1));
+        g.enableScissor(b.x(), b.y(), b.right(), b.bottom());
+        try {
+            Viewport view = new Viewport(b, size, (float) (phase * 2 * Math.PI), -.12f, 0);
+            view.render(
+                            g,
+                            subject,
+                            model >= 4 ? Specimen.skin() : null,
+                            bright ? 0xf000f0 : 0x400040);
+            view.exposure(g, bright ? 1 : .62f);
+        } finally {
+            g.disableScissor();
+        }
     }
 
     @Override
@@ -660,7 +716,36 @@ final class StudioScreen extends ArtScreen {
                                 1,
                                 .42 * Math.sin(phase * 2 * Math.PI)));
                 layers.draw(
-                        "motion", g, b, active ? ++frameId : -(revision() + 1), a -> motion(a, b));
+                        "legend",
+                        g,
+                        new Box(b.x(), b.bottom() - 22, b.w(), 18),
+                        revision(),
+                        a -> motion(a, b));
+                particles(g, b);
+                var pose = shift.pose();
+                var m = g.pose();
+                m.pushMatrix();
+                try {
+                    m.translate(
+                            (float) (pose.cx(shift.bounds()) + pose.dx()),
+                            (float) pose.cy(shift.bounds()));
+                    m.rotate((float) pose.angle());
+                    Box box = new Box(-27, -12, 54, 24);
+                    layers.draw(
+                            "button",
+                            g,
+                            box,
+                            revision(),
+                            a -> {
+                                a.round(
+                                        box,
+                                        7,
+                                        shift.pressed() ? white : shift.hovered() ? lilac : mint);
+                                type(a, box, "Pulsa", 10, theme.panel(), true);
+                            });
+                } finally {
+                    m.popMatrix();
+                }
             }
             if (page == 6) viewport(g, b);
             if (page == 8) layers.draw("diagnostics", g, b, ++frameId, a -> diagnostics(a, b));

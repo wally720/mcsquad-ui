@@ -127,7 +127,19 @@ public record Theme(
                                 i < 360 * n.fraction() ? accent : edge);
                     }
             }
-            case SLIDER, PROGRESS_BAR -> {
+            case SLIDER -> {
+                int r = Math.max(1, Math.min(5, Math.min(b.h(), b.w()) / 2));
+                int y = b.y() + b.h() / 2,
+                        x = b.x() + r + (int) Math.round((b.w() - 2 * r) * n.fraction());
+                c.round(new Box(b.x(), y - 2, b.w(), 4), 2, edge);
+                c.round(new Box(b.x(), y - 2, x - b.x(), 4), 2, accent);
+                c.round(
+                        new Box(x - r, y - r, r * 2, r * 2),
+                        r,
+                        n.disabled() ? edge : n.pressed() ? highlight : ink);
+                if (r >= 4) c.round(new Box(x - 2, y - 2, 4, 4), 2, active);
+            }
+            case PROGRESS_BAR -> {
                 c.round(b, radius, edge);
                 c.round(
                         new Box(b.x(), b.y(), (int) Math.round(b.w() * n.fraction()), b.h()),

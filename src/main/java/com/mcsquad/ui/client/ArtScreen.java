@@ -4,47 +4,24 @@ import com.mcsquad.ui.*;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 import java.awt.Font;
 import java.awt.image.BufferedImage;
-import java.util.*;
-
-import javax.imageio.ImageIO;
 
 /** Retains one GPU surface and caches fonts and textures for the screen lifetime. */
 public class ArtScreen extends UiScreen {
     protected final Layers layers = new Layers(this);
-    private final Map<String, Font> faces = new HashMap<>();
-    private final Map<String, BufferedImage> textures = new HashMap<>();
 
     public ArtScreen(Component title, Node root, Theme theme) {
         super(title, root, theme);
     }
 
     protected Font face(String name) {
-        return faces.computeIfAbsent(
-                name,
-                k -> {
-                    if (k.equals("minecraft:default")) k = "mcsquad_ui:font/dejavusans.ttf";
-                    try (var stream = minecraft.getResourceManager().open(Identifier.parse(k))) {
-                        return Art.load(stream);
-                    } catch (Exception e) {
-                        throw new IllegalArgumentException("Font: " + k, e);
-                    }
-                });
+        return layers.face(name);
     }
 
     protected BufferedImage texture(String name) {
-        return textures.computeIfAbsent(
-                name,
-                k -> {
-                    try (var stream = minecraft.getResourceManager().open(Identifier.parse(k))) {
-                        return ImageIO.read(stream);
-                    } catch (Exception e) {
-                        throw new IllegalArgumentException("Texture: " + k, e);
-                    }
-                });
+        return layers.texture(name);
     }
 
     protected Theme current() {
@@ -157,8 +134,6 @@ public class ArtScreen extends UiScreen {
 
     protected void resetResources() {
         layers.close();
-        faces.clear();
-        textures.clear();
     }
 
     @Override

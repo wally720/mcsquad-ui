@@ -1,4 +1,4 @@
-# Integración de MCSquad UI 0.3.0-alpha.1
+# Integración de MCSquad UI 0.3.0-alpha.2
 
 Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26.4. El [consumidor](../examples/consumer) es un proyecto Gradle separado. No requiere incluir el código fuente de la biblioteca.
 
@@ -7,12 +7,12 @@ Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26
 ```groovy
 repositories {
     maven {
-        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.3.0-alpha.1/maven/")
+        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v0.3.0-alpha.2/maven/")
         content { includeGroup 'com.mcsquad' }
     }
 }
 dependencies {
-    implementation 'com.mcsquad:mcsquad-ui:0.3.0-alpha.1'
+    implementation 'com.mcsquad:mcsquad-ui:0.3.0-alpha.2'
 }
 ```
 
@@ -28,7 +28,7 @@ El primer comando publica en build/repository del proyecto. El consumidor usa es
 
 ## Pintores y capas
 
-El [ejemplo completo](../examples/consumer/src/main/java/demo/Example.java) compone un árbol retenido y un pulso de 48 × 24. Extiende ArtScreen y sobrescribe compose. Llama a super.compose(g) para la escena principal. Después puedes intercalar llamadas a layers.draw y al extractor nativo. Cada clave se usa una vez por extracción. Pasa la misma revisión mientras el contenido siga vigente. Cambia la revisión ante cambios externos, incluidos los temas del consumidor. La posición y la densidad también invalidan una capa. El pintor recibe coordenadas globales. Surface sube la capa entera cuando cambia, así que delimita las animaciones al área que ocupan.
+El [ejemplo completo](../examples/consumer/src/main/java/demo/Example.java) compone un árbol retenido y un pulso de 28 × 28. Extiende ArtScreen y sobrescribe compose. Llama a super.compose(g) para la escena principal. Después puedes intercalar llamadas a layers.draw y al extractor nativo. Cada clave se usa una vez por extracción. Pasa la misma revisión mientras el contenido siga vigente. Cambia la revisión ante cambios externos, incluidos los temas del consumidor. La posición y la densidad también invalidan una capa. El pintor recibe coordenadas globales. Surface sube la capa entera cuando cambia, así que delimita las animaciones al área que ocupan.
 
 ```java
 Node accent = Node.button("Probar", this::runDemo).paint((canvas, node, theme) -> {
@@ -38,7 +38,7 @@ Node accent = Node.button("Probar", this::runDemo).paint((canvas, node, theme) -
 });
 ```
 
-Usa Art para trazados vectoriales cuando el backend sea ArtScreen. Las fuentes y texturas se resuelven por identificador de recurso y se invalidan tras recarga. La reserva predeterminada de Layers es 256 MiB por pantalla. `layers.budget(bytes)` configura el techo estimado de las capas solicitadas por fotograma. `Layers.estimate(box, density)` presupone tres copias RGBA. Superar el límite produce una excepción antes de la nueva reserva. Dimensiona el conjunto con antelación. Recursos auxiliares, driver y solapamiento transitorio del cambio de escena quedan fuera de esa cuenta. Una capa ausente se libera al finalizar la composición. Se liberan todas al cerrar o recargar.
+Usa Art para trazados vectoriales cuando el backend sea ArtScreen. Las fuentes y texturas se resuelven por identificador de recurso y se invalidan tras recarga. La reserva predeterminada de Layers es 256 MiB por pantalla. `layers.budget(bytes)` configura el techo estimado de las capas solicitadas por fotograma. `Layers.estimate(box, density)` presupone tres copias RGBA. El exceso omite la capa, activa `limited()` y permite reintentar al siguiente fotograma. Dimensiona el conjunto con antelación. Recursos auxiliares, driver y solapamiento transitorio del cambio de escena quedan fuera de esa cuenta. Una capa ausente se libera al finalizar la composición. Se liberan todas al cerrar o recargar.
 
 ## Inventario, visor y HUD
 
@@ -46,3 +46,9 @@ Usa Art para trazados vectoriales cuando el backend sea ArtScreen. Las fuentes y
 - [Viewport](../src/main/java/com/mcsquad/ui/client/Viewport.java) acepta caja, zoom en píxeles lógicos por unidad, yaw y pitch en radianes y fondo ARGB. Usa entity(g, player) para el avatar equipado. Para una entidad recién construida y separada del mundo llama a Viewport.preview una sola vez. Para objetos o bloques con forma de ítem usa item(g, stack) o conserva una ItemEntity de previsualización. render permite sustituir PlayerSkin y la luz empaquetada del estado. El renderer decide si respeta esa luz.
 - [Hud](../src/main/java/com/mcsquad/ui/client/Hud.java) conserva una Scene para controles pasivos. Registra su draw en RegisterGuiLayersEvent con un nombre propio. Ancla el nodo raíz, por ejemplo con `anchor(END, START).margin(10)`. Llama a close cuando dejes de mostrarlo. Para notificaciones controla el tiempo de vida desde el propietario.
 - [Responsive](../src/main/java/com/mcsquad/ui/Responsive.java) resuelve medidas lógicas. `fixed(180)` limita la caja al espacio disponible. `new Responsive(.2, 80, 160).resolve(width)` da un quinto del espacio con límites. `flow(width, 480, 6, children)` construye fila o columna en el punto de corte y `fit(area, 640, 360)` calcula el factor proporcional. Vuelve a resolver en init o al redimensionar. El layout no cambia la escala global del usuario.
+
+## Validar el consumidor Aurora
+
+[Example](../examples/consumer/src/main/java/demo/Example.java) instala el tema dawn y registra la pantalla con DeferredClientRegister.MenuScreen. F6 muestra ArtScreen, Viewport y un pulso a 15 Hz. F4 monta y desmonta el HUD. [Machine](../examples/consumer/src/main/java/demo/Machine.java) registra el MenuType común. Instala biblioteca y consumidor en ambos lados. Activa exclusivamente en el servidor de QA aislado `-Dstudio.consumer.qa=true`. Desde consola usa `execute as Test115 run ui_bench` con el nombre del jugador. `ui_count` escribe los cuatro recuentos y por jugador nombre, manzanas en inventario, manzanas en cursor y menú abierto. No expongas estos comandos de laboratorio en producción.
+
+El servidor comparte tres entradas de manzanas y una salida precargada por sesión. El cliente construye un contenedor espejo. Mantén mayPlace, quickMoveStack y las reglas del dominio en el menú. El fondo recibe Art y puede combinar máscara, degradado y fuentes empaquetadas. En SlotSkin el Canvas real es Art. En decorate añade indicadores antes del pase nativo. Para ejemplos de anclaje, notificación y aro consulta [ArtDirection](../src/main/java/com/mcsquad/ui/client/ArtDirection.java). Usa los [contratos públicos](API.md) en tus mods.

@@ -22,7 +22,15 @@ public final class Studio {
     static final Profiler stats = enabled ? new Profiler() : null;
     static String status = "F10   Exportar CSV";
     private static Hud hud;
-    private static long born;
+    private static int inventoryStyle, hudStyle;
+
+    @SubscribeEvent
+    public static void logout(ClientPlayerNetworkEvent.LoggingOut e) {
+        if (hud != null) {
+            hud.close();
+            hud = null;
+        }
+    }
 
     static void export() {
         try {
@@ -39,28 +47,7 @@ public final class Studio {
             hud = null;
             return;
         }
-        born = System.nanoTime();
-        hud =
-                new Hud(
-                        column(
-                                        4,
-                                        label("MCSQUAD   /   PULSO"),
-                                        progressBar(() -> .5 + .45 * Math.sin(seconds() * 2))
-                                                .size(0, 5),
-                                        label(
-                                                () ->
-                                                        seconds() < 5
-                                                                ? "Señal recibida"
-                                                                : "Conectado   •   HUD"))
-                                .paint((c, n, t) -> c.round(n.bounds(), 6, 0xd4101832))
-                                .padding(7)
-                                .size(136, 54)
-                                .anchor(Anchor.END, Anchor.START)
-                                .margin(10));
-    }
-
-    private static double seconds() {
-        return (System.nanoTime() - born) * 1e-9;
+        hud = new Hud(new ArtDirection(hudStyle++ % 3)::overlay);
     }
 
     @SubscribeEvent
@@ -96,25 +83,31 @@ public final class Studio {
         var mc = Minecraft.getInstance();
         var p = mc.player;
         if (p == null || p.containerMenu != p.inventoryMenu) return;
+        var art = new ArtDirection(inventoryStyle++ % 3);
         mc.gui.setScreen(
                 new NativeMenuScreen<>(
                         p.inventoryMenu,
                         p.getInventory(),
-                        Component.literal("INVENTORY   /   06"),
+                        Component.literal(art.title),
                         176,
                         166,
                         Theme.night(),
-                        (c, s, b, h) ->
-                                c.frame(
-                                        b,
-                                        3,
-                                        h ? 0xff54ebcc : 0xff405175,
-                                        h ? 0xff245964 : 0xff1c2a45)) {
+                        art::slot) {
+                    @Override
+                    protected void background(Art a, Box area, Theme t) {
+                        art.inventory(a, area);
+                    }
+
+                    @Override
+                    protected void decorate(GuiGraphicsExtractor g, Box panel) {
+                        art.pulse(layers, g, new Box(leftPos + 126, topPos + 62, 17, 17));
+                    }
+
                     @Override
                     public void extractRenderState(GuiGraphicsExtractor g) {
                         super.extractRenderState(g);
                         new Viewport(new Box(leftPos + 26, topPos + 4, 48, 76), 32, .3f, 0, 0)
-                                .entity(g, p);
+                                .render(g, p, null, 0xf000f0);
                         stats.sample("inventory", menu.slots.size());
                     }
                 });
