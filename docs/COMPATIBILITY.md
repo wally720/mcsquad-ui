@@ -1,10 +1,10 @@
 # Compatibilidad y distribución
 
-| Elemento | Política de 1.0.0 |
+| Elemento | Política de 1.0.1 |
 |---|---|
-| Coordenada fija | com.mcsquad:mcsquad-ui:1.0.0 |
+| Coordenada fija | com.mcsquad:mcsquad-ui:1.0.1 |
 | Minecraft | 26.4 exacta |
-| NeoForge | 26.4.0.0-beta exacta |
+| NeoForge | 26.4.0.0-beta como mínimo, sin límite superior declarado |
 | Java y Gradle | JDK 25 con java.desktop. Wrapper 9.2.1 y ModDevGradle 2.0.150 para construir. |
 | Ambos lados | Instala el JAR en cliente y servidor si el consumidor lo requiere. Mantén el registro de menús común. |
 | MCSquad 3.22.0 | Referencia de convivencia, sin dependencia declarada de ejecución. |
@@ -16,4 +16,6 @@ Fija una etiqueta inmutable y comprueba el SHA-256 antes de adoptar. Cada cambio
 
 El descriptor declara All Rights Reserved. La disponibilidad pública del código no concede una licencia general de redistribución. Los TTF DejaVu conservan el aviso Bitstream Vera y el OTF Latin Modern conserva GUST Font License 1.0 con referencia LPPL. En el JAR figuran META-INF/licenses/LICENSE.txt y META-INF/licenses/GUST-FONT-LICENSE.TXT. Los originales viven en [font](../src/main/resources/assets/mcsquad_ui/font). Se distribuyen recursos de ejemplo propios y referencias por identificador al juego. No se incluyen binarios de Minecraft, NeoForge ni MCSquad. Antes de redistribuir revisa los derechos de todo activo añadido por el consumidor y las condiciones de las fuentes.
 
-La condición beta de NeoForge no determina el ciclo de versiones de MCSquad UI. 1.0.0 mantiene el constructor y las extensiones de beta.2. Conserva Button y SlotWidget nativos. No se amplían los rangos de plataforma.
+La condición beta de NeoForge no determina el ciclo de versiones de MCSquad UI. 1.0.0 mantiene el constructor y las extensiones de beta.2. Conserva Button y SlotWidget nativos. Minecraft sigue fijado en 26.4.
+
+Desde 1.0.1, el rango NeoForge es `[26.4.0.0-beta,)` en ambos lados. El cargador acepta esa versión y las posteriores según su comparador de versiones. La compilación de referencia sigue usando 26.4.0.0-beta. El rango abierto no certifica cambios de API en futuras versiones.

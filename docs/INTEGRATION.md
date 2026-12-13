@@ -1,4 +1,4 @@
-# Integración de MCSquad UI 1.0.0
+# Integración de MCSquad UI 1.0.1
 
 Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26.4. El [consumidor](../examples/consumer) es un proyecto Gradle separado. No requiere incluir el código fuente de la biblioteca.
 
@@ -7,12 +7,12 @@ Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26
 ```groovy
 repositories {
     maven {
-        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.0/maven/")
+        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.1/maven/")
         content { includeGroup 'com.mcsquad' }
     }
 }
 dependencies {
-    implementation 'com.mcsquad:mcsquad-ui:1.0.0'
+    implementation 'com.mcsquad:mcsquad-ui:1.0.1'
 }
 ```
 
@@ -61,11 +61,11 @@ En un visor llama a `view.render(g, entity, skin, 0xf000f0, sideLight)` para alt
 
 ## Lista de adopción
 
-1. Usa la dependencia y el descriptor exactos de esta página. Comprueba el hash con [SHA256SUMS](../artifacts/SHA256SUMS). Para comprobar la etiqueta desde el consumidor ejecuta `./gradlew -p examples/consumer clean build -PuiRepo=https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.0/maven/`.
+1. Usa la dependencia y el descriptor exactos de esta página. Comprueba el hash con [SHA256SUMS](../artifacts/SHA256SUMS). Para comprobar la etiqueta desde el consumidor ejecuta `./gradlew -p examples/consumer clean build -PuiRepo=https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.1/maven/`.
 2. Instala el mismo JAR de UI y el mod consumidor en la carpeta mods de los perfiles aislados. El consumidor no incorpora la biblioteca dentro de su JAR. El proyecto de ejemplo es de desarrollo, exclúyelo de producción.
 3. Comprueba el registro del menú en dedicado antes de iniciar el cliente. Arranca el cliente sin propiedades para verificar que F7 no abre Studio. En desarrollo añade -Dmcsquad.ui.studio=true a la JVM cliente.
 4. Valida un caso de [recetas](COOKBOOK.md), revisa [compatibilidad](COMPATIBILITY.md) y aplica la [migración](MIGRATION.md). Para texto largo y cantidades de cursor consulta [API](API.md).
 
 ## Distribución estable
 
-El repositorio Maven está en la etiqueta v1.0.0. La carga de adjuntos a GitHub Releases devolvió HTTP 401. Usa los [archivos oficiales de la etiqueta](../maven/com/mcsquad/mcsquad-ui/1.0.0/) o el [JAR directo](https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.0/artifacts/mcsquad-ui-1.0.0.jar). Para una instalación local, descarga la etiqueta y apunta uiRepo al directorio maven extraído.
+El repositorio Maven está en la etiqueta v1.0.1. La carga de adjuntos a GitHub Releases devolvió HTTP 401. Usa los [archivos oficiales de la etiqueta](../maven/com/mcsquad/mcsquad-ui/1.0.1/) o el [JAR directo](https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.1/artifacts/mcsquad-ui-1.0.1.jar). Para una instalación local, descarga la etiqueta y apunta uiRepo al directorio maven extraído.

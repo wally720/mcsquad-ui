@@ -18,3 +18,7 @@ Actualiza etiqueta, dependencia y rango exacto del descriptor a `[1.0.0]` para e
 ## Desde 1.0.0-rc.1
 
 Cambia la etiqueta a v1.0.0, la coordenada a `com.mcsquad:mcsquad-ui:1.0.0` y el rango exacto de mcsquad_ui a `[1.0.0]`. Actualiza cliente y servidor juntos. Las clases y la API son idénticas a las de la candidata aprobada.
+
+## Desde 1.0.0
+
+Actualiza a `com.mcsquad:mcsquad-ui:1.0.1` y cambia cualquier rango exacto del consumidor de `[1.0.0]` a `[1.0.1]`. Si tu mod declara también una dependencia de NeoForge, revisa su rango para que admita las versiones que deseas instalar.

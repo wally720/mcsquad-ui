@@ -1,8 +1,8 @@
 # MCSquad UI
 
-Biblioteca gráfica de MCSquad para Minecraft **26.4**, NeoForge **26.4.0.0-beta**, Java **25** y Gradle **9.2.1**. La versión estable **1.0.0** ofrece 19 componentes, árbol dinámico y dos rutas de dibujo. La fase 4 se probó con MCSquad **3.22.0** como referencia opcional.
+Biblioteca gráfica de MCSquad para Minecraft **26.4**, NeoForge desde **26.4.0.0-beta**, Java **25** y Gradle **9.2.1**. La versión estable **1.0.1** ofrece 19 componentes, árbol dinámico y dos rutas de dibujo. La fase 4 se probó con MCSquad **3.22.0** como referencia opcional.
 
-[Descargar JAR](https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.0/artifacts/mcsquad-ui-1.0.0.jar) · [SHA-256](artifacts/SHA256SUMS) · [Pruebas y dictamen](docs/RELEASE-1.0.0.md) · [Capacidades de referencia](docs/phase-4/CAPABILITIES.md)
+[Descargar JAR](https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.0.1/artifacts/mcsquad-ui-1.0.1.jar) · [SHA-256](artifacts/SHA256SUMS) · [Pruebas y dictamen](docs/RELEASE-1.0.0.md) · [Capacidades de referencia](docs/phase-4/CAPABILITIES.md)
 **Fases 0–4 aprobadas. Adopción 5.1 y 5.2 aprobada técnica y artísticamente. Fase 5.3 aprobada tras revisión independiente. Fase 5.4 completada con la publicación estable de 1.0.0.** F8 abre sucesivamente Brisa, El relicario y Núcleo. F9 alterna la visibilidad y cambia el diseño en cada activación. [Capturas](docs/beta2/images) · [Comparaciones](docs/beta2/RESULTS.md)
 [Guía para Codex](AGENTS.md) · [Recetas compilables](docs/COOKBOOK.md) · [Migración](docs/MIGRATION.md) · [Compatibilidad](docs/COMPATIBILITY.md) · [Matriz de beta.1](docs/phase-4/CAPABILITIES.md) · [Límites](docs/LIMITATIONS.md)
 

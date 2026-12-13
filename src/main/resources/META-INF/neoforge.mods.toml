@@ -6,7 +6,7 @@ displayName="MCSquad UI"
 [[dependencies.mcsquad_ui]]
 modId="neoforge"
 type="required"
-versionRange="[26.4.0.0-beta]"
+versionRange="[26.4.0.0-beta,)"
 side="BOTH"
 [[dependencies.mcsquad_ui]]
 modId="minecraft"

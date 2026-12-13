@@ -1,5 +1,9 @@
 # MCSquad UI
 
+## 1.0.1
+
+NeoForge 26.4.0.0-beta pasa a ser el mínimo admitido por el descriptor. Se conserva Minecraft 26.4 exacto y el código de 1.0.0.
+
 ## 1.0.0 estable · 13 de diciembre de 2026
 
 Promoción de la candidata aprobada 72046c8. Se actualizan versión, metadatos de distribución y documentación. El motor, la API, los recursos y las dependencias se conservan.
