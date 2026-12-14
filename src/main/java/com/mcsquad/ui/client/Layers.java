@@ -20,6 +20,7 @@ public final class Layers implements AutoCloseable {
         Box area;
         long rev, stamp;
         Box raster;
+        int density;
         boolean used;
     }
 
@@ -44,10 +45,6 @@ public final class Layers implements AutoCloseable {
     }
 
     public void frame(Runnable compose) {
-        if (epoch != Resources.epoch) {
-            close();
-            epoch = Resources.epoch;
-        }
         begin();
         try {
             compose.run();
@@ -142,7 +139,17 @@ public final class Layers implements AutoCloseable {
         return new Box(0, 0, w, h);
     }
 
-    private Entry acquire(String id, Box area, long revision) {
+    static Box rasterRegion(Box area, Box size, Box dirty) {
+        Box clip = area.intersect(dirty);
+        if (clip.w() == 0 || clip.h() == 0) return new Box(0, 0, 0, 0);
+        int x = (int) ((long) (clip.x() - area.x()) * size.w() / area.w());
+        int y = (int) ((long) (clip.y() - area.y()) * size.h() / area.h());
+        int right = (int) Math.ceilDiv((long) (clip.right() - area.x()) * size.w(), area.w());
+        int bottom = (int) Math.ceilDiv((long) (clip.bottom() - area.y()) * size.h(), area.h());
+        return new Box(x, y, right - x, bottom - y);
+    }
+
+    private Surface paint(String id, Box area, long revision, Box dirty, Consumer<Art> painter) {
         int density = owner == null ? Minecraft.getInstance().getWindow().getGuiScale() : owner.scale();
         Entry e = entries.computeIfAbsent(id, k -> new Entry());
         if (e.used) throw new IllegalStateException("Repeated layer " + id);
@@ -150,30 +157,48 @@ public final class Layers implements AutoCloseable {
         limited |= size.w() < (long) area.w() * density || size.h() < (long) area.h() * density;
         reserved += estimate(size, 1);
         e.used = true;
-        if (!area.equals(e.area) || !size.equals(e.raster) || e.rev != revision) {
+        boolean geometryChanged = !area.equals(e.area) || !size.equals(e.raster) || density != e.density;
+        boolean revisionChanged = e.rev != revision;
+        if (geometryChanged || revisionChanged) {
             e.stamp++;
             e.area = area;
             e.raster = size;
+            e.density = density;
             e.rev = revision;
         }
-        return e;
+        Box region = revisionChanged && !geometryChanged && dirty != null
+                ? rasterRegion(area, size, dirty) : null;
+        e.surface.update(size, 1, e.stamp, region,
+                (image, pixels) -> paintRegion(image, pixels, size, area, painter));
+        return e.surface;
     }
 
-    private Surface paint(String id, Box area, long revision, Consumer<Art> painter) {
-        Entry e = acquire(id, area, revision);
-        e.surface.update(e.raster, 1, e.stamp, image -> {
-            try (var a = new Art(image, 1, owner == null ? this::face : owner::face,
-                    owner == null ? this::texture : owner::texture)) {
-                a.g.scale((double) image.getWidth() / area.w(), (double) image.getHeight() / area.h());
-                a.g.translate(-area.x(), -area.y());
-                painter.accept(a);
-            }
-        });
-        return e.surface;
+    void paintRegion(BufferedImage image, Box pixels, Box size, Box area, Consumer<Art> painter) {
+        try (var a = new Art(image, 1, owner == null ? this::face : owner::face,
+                owner == null ? this::texture : owner::texture)) {
+            a.g.translate(-pixels.x(), -pixels.y());
+            a.g.scale((double) size.w() / area.w(), (double) size.h() / area.h());
+            a.g.translate(-(double) area.x(), -(double) area.y());
+            painter.accept(a);
+        }
     }
 
     public void draw(
             String id, GuiGraphicsExtractor g, Box b, long revision, Consumer<Art> painter) {
+        draw(id, g, b, revision, null, painter);
+    }
+
+    /**
+     * Draws a retained layer. On a revision change, {@code dirty} bounds all changed artwork
+     * since this layer's last successful draw, in the same GUI coordinates as {@code b}.
+     * Include both old and new footprints (including strokes, shadows and antialiasing).
+     * The painter redraws current artwork in normal order; only the dirty raster is cleared
+     * and repainted. Pass {@code null} when the affected area is unknown or the painter
+     * samples the whole layer (for example, {@link Art#backdrop}). Initial draws, geometry
+     * changes and recovery after failure repaint the whole layer.
+     */
+    public void draw(
+            String id, GuiGraphicsExtractor g, Box b, long revision, Box dirty, Consumer<Art> painter) {
         if (b.w() == 0 || b.h() == 0) return;
         if (budget - reserved < 12) {
             limited = true;
@@ -181,7 +206,7 @@ public final class Layers implements AutoCloseable {
             g.text(Minecraft.getInstance().font, "UI: memoria insuficiente", b.x(), b.y(), -1, false);
             return;
         }
-        paint(id, b, revision, painter).blit(g, b, true, 0, 0, 1, 1);
+        paint(id, b, revision, dirty, painter).blit(g, b, true, 0, 0, 1, 1);
     }
 
     Surface atlas(String id, Box area, Consumer<Art> painter) {
@@ -189,10 +214,15 @@ public final class Layers implements AutoCloseable {
             limited = true;
             return null;
         }
-        return paint(id, area, 0, painter);
+        return paint(id, area, 0, null, painter);
     }
 
     void begin() {
+        long currentEpoch = Resources.epoch;
+        if (epoch != currentEpoch) {
+            close();
+            epoch = currentEpoch;
+        }
         limited = false;
         reserved = 0;
         entries.values().forEach(e -> e.used = false);

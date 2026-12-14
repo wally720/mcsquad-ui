@@ -2,7 +2,6 @@ package com.mcsquad.ui.client;
 
 import com.mcsquad.ui.*;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +17,20 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
     @FunctionalInterface
     public interface SlotSkin {
         void draw(Canvas c, Slot slot, Box bounds, boolean hovered);
+    }
+
+    /** Opt in to cached slot bases and separate, slot-local highlights above all bases. */
+    public interface LayeredSlotSkin extends SlotSkin {
+        void drawBase(Canvas c, Slot slot, Box bounds);
+
+        /** Draw a transparent overlay clipped to bounds, without erasing or replacing the base. */
+        void drawHighlight(Canvas c, Slot slot, Box bounds);
+
+        @Override
+        default void draw(Canvas c, Slot slot, Box bounds, boolean hovered) {
+            drawBase(c, slot, bounds);
+            if (hovered) drawHighlight(c, slot, bounds);
+        }
     }
 
     /** Optional Art painters. Return null for native decorations and tooltips. */
@@ -188,7 +201,7 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
     private final SlotSkin slots;
 
     private final MenuLayout.Margins margins;
-    private final java.util.List<MenuButton> controls = new java.util.ArrayList<>();
+    private final NativeControls controls;
 
     protected final MenuLayout menuLayout() {
         return MenuLayout.fit(new Box(leftPos, topPos, imageWidth, imageHeight), width, height, margins);
@@ -196,88 +209,16 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
 
     /** Call after super.init(). Supply a fresh action node and absolute GUI bounds. */
     protected final Button addControl(Node node, Box area, Component name, Component help) {
-        switch (node.kind) {
-            case BUTTON, ICON_BUTTON, IMAGE_BUTTON, CHECKBOX, TOGGLE -> {}
-            default -> throw new IllegalArgumentException("Expected an action control");
-        }
         if (area.w() == 0 || area.h() == 0 || !menuLayout().menu().intersect(area).equals(area))
             throw new IllegalArgumentException("Control outside menu");
-        for (Slot slot : menu.slots) checkOverlap(area, bounds(slot));
-        for (MenuButton other : controls) checkOverlap(area, other.area);
-        Scene scene = new Scene(node);
-        scene.layout(area);
-        Button.Builder<?> builder = Button.builder(name, button -> {
-            if (button.isActive()) {
-                scene.focusControl(true);
-                scene.activate();
-            }
-        }).bounds(area.x(), area.y(), area.w(), area.h());
-        if (help != null) builder.tooltip(Tooltip.create(help));
-        MenuButton button = new MenuButton(builder, scene, node, area);
-        controls.add(button);
-        return addRenderableWidget(button);
-    }
-
-    private static void checkOverlap(Box a, Box b) {
-        Box overlap = a.intersect(b);
-        if (overlap.w() > 0 && overlap.h() > 0)
-            throw new IllegalArgumentException("Control overlaps another input");
-    }
-
-    private final class MenuButton extends Button {
-        final Scene scene;
-        final Node node;
-        final Box area;
-        final Layers face = new Layers();
-
-        MenuButton(Builder<?> builder, Scene scene, Node node, Box area) {
-            super(builder);
-            this.scene = scene;
-            this.node = node;
-            this.area = area;
-        }
-
-        @Override
-        public boolean isActive() {
-            return super.isActive() && !node.disabled() && menu.getCarried().isEmpty();
-        }
-
-        @Override
-        public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-            if (event.repeat() && event.isSelection()) return isActive();
-            return super.keyPressed(event);
-        }
-
-        @Override
-        protected void extractContents(GuiGraphicsExtractor g) {
-            boolean active = isActive();
-            scene.layout(area);
-            scene.focusControl(active && isFocused());
-            int x = active && isHovered() ? g.mouseX() : -1;
-            int y = active && isHovered() ? g.mouseY() : -1;
-            face.frame(() -> face.draw("control", g, area, scene.revision(x, y),
-                    art -> scene.draw(art, skin, x, y)));
-        }
-    }
-
-    private void releaseControls() {
-        RuntimeException failure = null;
-        for (MenuButton button : controls) {
-            button.active = false;
-            try (Scene scene = button.scene; Layers face = button.face) {
-                // Close both resources even if a lifecycle callback fails.
-            } catch (RuntimeException error) {
-                if (failure == null) failure = error;
-                else if (failure != error) failure.addSuppressed(error);
-            }
-        }
-        controls.clear();
-        if (failure != null) throw failure;
+        for (Slot slot : menu.slots) NativeControls.checkOverlap(area, bounds(slot));
+        controls.checkOverlap(area);
+        return addRenderableWidget(controls.addControl(node, area, name, help));
     }
 
     @Override
     protected void init() {
-        releaseControls();
+        controls.close();
         super.init();
     }
 
@@ -298,6 +239,7 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
         this.margins = java.util.Objects.requireNonNull(margins);
         skin = theme;
         this.slots = slots;
+        controls = new NativeControls(theme, () -> menu.getCarried().isEmpty());
     }
 
     @Override
@@ -307,29 +249,50 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
         layers.frame(
                 () -> {
                     layers.draw("back", g, panel, artworkRevision(), a -> background(a, panel, skin));
-                    int hovered = -1;
-                    for (Slot slot : menu.slots)
-                        if (slot.isActive() && (minecraft.getLastInputType().isKeyboard()
-                                ? widgets.get(slot.index).isFocused()
-                                : slot.isHighlightable() && bounds(slot).contains(g.mouseX(), g.mouseY())))
-                            hovered = slot.index;
-                    final int selected = hovered;
-                    long stamp = 31 * artworkRevision() + selected;
-                    for (Slot slot : menu.slots) stamp = stamp * 31 + (slot.isActive() ? 1 : 0);
-                    for (var widget : widgets)
-                        stamp = stamp * 31 + (quickCraftSlots.contains(widget) ? 1 : 0);
-                    layers.draw(
-                            "slots",
-                            g,
-                            panel,
-                            stamp,
-                            a -> {
-                                for (Slot slot : menu.slots)
-                                    if (slot.isActive())
-                                        slots.draw(a, slot, bounds(slot), slot.index == selected || quickCraftSlots.contains(widgets.get(slot.index)));
-                            });
+                    drawSlots(g, panel);
                     decorate(g, panel);
                 });
+    }
+
+    private void drawSlots(GuiGraphicsExtractor g, Box panel) {
+        int hovered = -1;
+        boolean keyboard = minecraft.getLastInputType().isKeyboard();
+        for (Slot slot : menu.slots)
+            if (slot.isActive() && (keyboard ? widgets.get(slot.index).isFocused()
+                    : slot.isHighlightable() && bounds(slot).contains(g.mouseX(), g.mouseY())))
+                hovered = slot.index;
+        final int selected = hovered;
+        long revision = artworkRevision();
+
+        if (slots instanceof LayeredSlotSkin layered) {
+            long stamp = revision;
+            for (Slot slot : menu.slots) stamp = stamp * 31 + (slot.isActive() ? 1 : 0);
+            layers.draw("slots", g, panel, stamp, a -> {
+                for (Slot slot : menu.slots)
+                    if (slot.isActive()) layered.drawBase(a, slot, bounds(slot));
+            });
+            for (Slot slot : menu.slots) {
+                if (slot.isActive() && highlighted(slot, selected)) {
+                    Box bounds = bounds(slot);
+                    layers.draw("slot-highlight/" + slot.index, g, panel.intersect(bounds),
+                            revision, a -> layered.drawHighlight(a, slot, bounds));
+                }
+            }
+        } else {
+            // shortcut: arbitrary SlotSkin painters keep their original composition until they opt in.
+            long stamp = 31 * revision + selected;
+            for (Slot slot : menu.slots) stamp = stamp * 31 + (slot.isActive() ? 1 : 0);
+            for (var widget : widgets)
+                stamp = stamp * 31 + (quickCraftSlots.contains(widget) ? 1 : 0);
+            layers.draw("slots", g, panel, stamp, a -> {
+                for (Slot slot : menu.slots)
+                    if (slot.isActive()) slots.draw(a, slot, bounds(slot), highlighted(slot, selected));
+            });
+        }
+    }
+
+    private boolean highlighted(Slot slot, int selected) {
+        return slot.index == selected || quickCraftSlots.contains(widgets.get(slot.index));
     }
 
     private Box bounds(Slot slot) {
@@ -355,8 +318,8 @@ public class NativeMenuScreen<M extends AbstractContainerMenu> extends AbstractC
 
     @Override
     public void removed() {
-        try (layers; foreground) {
-            releaseControls();
+        try (layers; foreground; controls) {
+            // All three resource owners are released before the native screen.
         } finally {
             super.removed();
         }

@@ -147,6 +147,7 @@ public class Example {
                     || mc.gui.screen() != null
                     || mc.player == null) return;
             if (e.getKey() == InputConstants.KEY_F6) mc.gui.setScreen(new Screen());
+            if (e.getKey() == InputConstants.KEY_F5) mc.gui.setScreen(new HybridRecipe());
             if (e.getKey() == InputConstants.KEY_F4) {
                 if (hud != null) {
                     hud.close();

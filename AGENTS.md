@@ -1,4 +1,4 @@
-# Guía para Codex · MCSquad UI 1.0.1
+# Guía para Codex · MCSquad UI 1.x
 
 1. Identifica el lado de ejecución. Registra MenuType y reglas en código común. Mantén pantallas, teclas, fuentes, modelos y HUD en clases cliente. Usa Java 25, Gradle 9.2.1 y la matriz de [compatibilidad](docs/COMPATIBILITY.md).
 2. Lee [integración](docs/INTEGRATION.md) y elige una [receta compilada](docs/COOKBOOK.md). Para widgets nativos usa UiScreen. Para arte suavizado usa ArtScreen. Para contenedores usa NativeMenuScreen. Para elementos pasivos usa Hud. No copies Surface, ModelPass, Studio ni menús de demostración en el consumidor.
@@ -7,6 +7,7 @@
 5. Para cambiar la biblioteca ejecuta `./gradlew build publish` y `./gradlew -p examples/consumer clean build`. Antes de publicar prueba el JAR exacto como indica [QA](docs/RELEASE-1.0.0.md). Verifica hashes, enlaces, lado dedicado y resolución Maven por etiqueta. No sustituyas una versión publicada.
 6. Los consumidores no necesitan Studio ni el agente de medición. Activa Studio solo en perfiles aislados. Mantén studio.consumer.qa fuera de producción. Revisa [presupuesto y medición](docs/PERFORMANCE_GUIDE.md) antes de optimizar. La revisión de RC.1 fue favorable. Conserva el contrato público de 1.x.
 7. Para inventarios consulta [MenuExample](examples/consumer/src/main/java/demo/MenuExample.java) y el [contrato](docs/API.md#inventarios-en-100). Reserva zonas sin ranuras, crea controles tras super.init() y conserva una sola vía de acción. Compara con los resultados de Café de Origen en [5.3](docs/rc1/RESULTS.md).
+8. Para 1.1 consulta las [recetas](docs/COOKBOOK.md#recetas-11) y el [registro](docs/CONSUMERS.md). En pantallas libres, registra cada widget una sola vez y conserva el renderer del consumidor. Usa texto nativo para estilos y glifos del juego. Cuando invalides una región, incluye la huella anterior y nueva y el margen de efectos; ante dudas repinta la capa.
 
 ## Notas históricas por fase
 

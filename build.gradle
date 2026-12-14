@@ -5,11 +5,12 @@ plugins {
 }
 
 group = 'com.mcsquad'
-version = '1.0.1'
+version = '1.1.0-rc.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = '26.4.0.0-beta'
+    addModdingDependenciesTo sourceSets.test
     runs {
         client {
             client()
@@ -27,6 +28,10 @@ neoForge {
         mcsquad_ui { sourceSet sourceSets.main }
     }
 }
+
+// ModDev's isolated-source-set helper replaces the default classpaths.
+sourceSets.test.compileClasspath += sourceSets.main.output
+sourceSets.test.runtimeClasspath += sourceSets.main.output
 
 repositories { mavenCentral() }
 dependencies {

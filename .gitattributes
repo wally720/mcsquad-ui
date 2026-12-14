@@ -2,3 +2,6 @@ docs/audit/report.html filter=lfs diff=lfs merge=lfs -text
 
 gradlew text eol=lf
 gradlew.bat text eol=crlf
+
+# Published files must retain the bytes covered by their generated checksums.
+maven/com/mcsquad/mcsquad-ui/1.1.0-rc.1/** -text whitespace=cr-at-eol

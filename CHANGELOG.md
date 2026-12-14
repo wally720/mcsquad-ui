@@ -1,5 +1,15 @@
 # MCSquad UI
 
+## 1.1.0-rc.1
+
+- Puente de texto `Component` medido y ajustado con fuentes de Minecraft y ayudas nativas, sin cambiar las firmas `String`.
+- Controles integrables en una `Screen` nativa y composición de Art, texto, widgets y Picture-in-Picture sin duplicar la entrada.
+- Encuadre y estados del visor extensibles sin cambiar los valores predeterminados de 1.0.1.
+- Regiones sucias en `Layers`, con recorte y transferencia parcial. Se mantiene el repintado completo.
+- Diales graduados, procesos por etapas y ejemplos de taller y códice en Studio y en el consumidor Maven.
+
+La candidata conserva Minecraft 26.4 exacta, NeoForge 26.4.0.0-beta como base, Java 25 y Gradle 9.2.1. Consulta la [migración](docs/MIGRATION.md) y los [consumidores](docs/CONSUMERS.md).
+
 ## 1.0.1
 
 NeoForge 26.4.0.0-beta pasa a ser el mínimo admitido por el descriptor. Se conserva Minecraft 26.4 exacto y el código de 1.0.0.

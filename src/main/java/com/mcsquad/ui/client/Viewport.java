@@ -1,18 +1,39 @@
 package com.mcsquad.ui.client;
 
 import com.mcsquad.ui.Box;
-
+import com.mojang.blaze3d.platform.Lighting;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.state.gui.pip.GuiEntityRenderState;
+import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
-
-import org.joml.*;
+import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 /** Native GUI render pass. Rotation in radians, pixels per model unit. */
 public record Viewport(Box area, float zoom, float yaw, float pitch, int background) {
+    /** Native model-space translation and rotation, with an optional billboard camera override. */
+    public record Transform(Vector3fc translation, Quaternionfc rotation,
+                            @Nullable Quaternionfc cameraAngle) {}
+
+    @FunctionalInterface
+    public interface Picture {
+        /** Build a state of the exact class registered by your renderer, using the supplied clip. */
+        PictureInPictureRenderState create(Viewport view, @Nullable ScreenRectangle scissor);
+    }
+
     /** Change contrast behind a model without changing its lighting or exposure. */
     public static void backdrop(com.mcsquad.ui.Art a, Box b, int center, int edge) {
         if (b.w() == 0 || b.h() == 0) return;
@@ -53,28 +74,35 @@ public record Viewport(Box area, float zoom, float yaw, float pitch, int backgro
     public void render(
             GuiGraphicsExtractor g,
             Entity subject,
-            net.minecraft.world.entity.player.PlayerSkin skin,
+            @Nullable PlayerSkin skin,
             int packedLight) {
         render(g, subject, skin, packedLight, false);
     }
 
     public void render(GuiGraphicsExtractor g, Entity subject,
-            net.minecraft.world.entity.player.PlayerSkin skin, int packedLight, boolean sideLight) {
+            @Nullable PlayerSkin skin, int packedLight, boolean sideLight) {
+        render(g, subject, skin, packedLight, sideLight ? Lighting.Entry.ITEMS_3D : Lighting.Entry.ENTITY_IN_UI,
+                null, state -> {});
+    }
+
+    /**
+     * Edits the extracted state after preview defaults. Pass a null transform for standard framing.
+     * The callback may change native pose fields on the extracted state without editing the entity.
+     */
+    public void render(GuiGraphicsExtractor g, Entity subject, @Nullable PlayerSkin skin,
+            int packedLight, Lighting.Entry lighting, @Nullable Transform transform,
+            Consumer<? super EntityRenderState> pose) {
         if (area.w() == 0 || area.h() == 0) return;
         var state =
                 Minecraft.getInstance()
                         .getEntityRenderDispatcher()
                         .getRenderer(subject)
                         .createRenderState(subject, 1);
-        if (state
-                instanceof net.minecraft.client.renderer.entity.state.ItemEntityRenderState item) {
+        if (state instanceof ItemEntityRenderState item) {
             item.bobOffset = 0;
             item.shouldBob = false;
         }
-        if (skin != null
-                && state
-                        instanceof
-                        net.minecraft.client.renderer.entity.state.AvatarRenderState avatar)
+        if (skin != null && state instanceof AvatarRenderState avatar)
             avatar.skin = skin;
         state.nameTag = null;
         state.nameTagAttachment = null;
@@ -84,18 +112,43 @@ public record Viewport(Box area, float zoom, float yaw, float pitch, int backgro
             living.bodyRot = 180;
             living.yRot = 0;
         }
-        if (background != 0) g.fill(area.x(), area.y(), area.right(), area.bottom(), background);
-        var tilt = new Quaternionf().rotateX(pitch);
         state.lightCoords = packedLight < 0 ? 0xf000f0 : packedLight;
-        var model = new net.minecraft.client.renderer.state.gui.pip.GuiEntityRenderState(
-                state,
-                new Vector3f(0, state.boundingBoxHeight / 2, 0),
+        pose.accept(state);
+        renderState(g, state, transform == null ? transform(state.boundingBoxHeight) : transform, lighting);
+    }
+
+    /** Returns the standard framing for the supplied model height. */
+    public Transform transform(float modelHeight) {
+        var tilt = new Quaternionf().rotateX(pitch);
+        return new Transform(new Vector3f(0, modelHeight / 2, 0),
                 new Quaternionf().rotateZ((float) java.lang.Math.PI).mul(tilt).rotateY(yaw),
-                tilt,
-                area.x(),
-                area.y(),
-                area.right(),
-                area.bottom(), zoom, g.peekScissorStack());
-        g.submitPictureInPictureRenderState(new ModelPass.State(model, sideLight));
+                tilt);
+    }
+
+    /**
+     * Submits a prepared entity state through the native dispatcher. Keep the state unchanged until
+     * the frame renders. Packed light and pose are taken from the state; the transform is copied.
+     */
+    public void renderState(GuiGraphicsExtractor g, EntityRenderState state, Transform transform,
+            Lighting.Entry lighting) {
+        if (area.w() == 0 || area.h() == 0) return;
+        var cameraAngle = transform.cameraAngle();
+        var model = new GuiEntityRenderState(state, new Vector3f(transform.translation()),
+                new Quaternionf(transform.rotation()), cameraAngle == null ? null : new Quaternionf(cameraAngle),
+                area.x(), area.y(), area.right(), area.bottom(), zoom, g.peekScissorStack());
+        background(g);
+        g.submitPictureInPictureRenderState(ModelPass.state(model, lighting));
+    }
+
+    /** Composes a custom PiP without replacing its state, renderer, or lighting. */
+    public void compose(GuiGraphicsExtractor g, Picture picture) {
+        if (area.w() == 0 || area.h() == 0) return;
+        var state = picture.create(this, g.peekScissorStack());
+        background(g);
+        g.submitPictureInPictureRenderState(state);
+    }
+
+    private void background(GuiGraphicsExtractor g) {
+        if (background != 0) g.fill(area.x(), area.y(), area.right(), area.bottom(), background);
     }
 }

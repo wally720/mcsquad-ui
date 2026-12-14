@@ -7,6 +7,7 @@ final class Metrics {
     static long resident,
             totalBytes,
             totalPaints,
+            totalRasterPixels,
             totalRaster,
             totalCopy,
             totalSubmit,

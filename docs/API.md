@@ -195,3 +195,16 @@ Tras super.init() crea un Node nuevo por addControl(node, area, name, help). Usa
 Minecraft asigna foco mediante tabulador y navegación direccional. Scene.focusControl refleja ese foco en la raíz individual. El hover depende del puntero. La activación sigue la pulsación nativa y omite repeticiones de selección. Evita reenviar eventos a Scene o enviar la acción también al soltar. Usa node.disabled(true) para deshabilitar el control. Con una pila en el cursor se suspenden las acciones del adaptador. El inventario conserva clic, arrastre, división y traslado rápido. Los campos y gestos continuos pertenecen a las interfaces libres.
 
 La pantalla posee las escenas y capas de sus controles y las cierra al reinicializar o salir. Llama siempre a super.init() y super.removed(). Conserva el estado fuera del widget durante la reconstrucción. El consumidor es dueño de los recursos que abre en sus callbacks. No retengas Art ni GuiGraphicsExtractor entre fotogramas. Layers.frame descarta entradas omitidas y atiende recargas. Dentro de decorate usa layers directamente, sin anidar frame. Asigna claves estables y revisiones independientes para progreso y estado. SlotWidget ya lee las pilas sincronizadas. Si el fondo o SlotSkin depende de ellas, incluye sus cambios en artworkRevision(). Una revisión repinta la capa completa.
+## Extensiones de 1.1
+
+| API | Contrato |
+|---|---|
+| `RichText.wrap(Font, Component, int)` | Mide y ajusta en píxeles lógicos usando la fuente nativa. `Layout` permite dibujar o solicitar tooltip; vuelve a medir al cambiar texto, idioma, fuente o anchura. |
+| `NativeControls` | Convierte un nodo de acción nuevo en un `Button`. Regístralo una vez en el anfitrión. No despaches el evento también a `Scene`. Cierra el puente al reconstruir o retirar sus widgets. |
+| `Layers.draw(id, g, area, revision, dirty, painter)` | `dirty` usa las mismas coordenadas que `area`. La revisión debe cambiar para aplicar la región. `null` solicita repintado completo. La primera composición y los cambios de geometría, densidad o recursos reconstruyen por completo. |
+| `Dial` | Rango real, graduaciones, zonas, arco y aguja optativa. Los ángulos se miden en grados antihorarios desde la derecha. `angle` y `fraction` sirven para pintores propios. |
+| `Stages` | El consumidor entrega estados y progreso general e individual, sin inferir transiciones. Eje y pintor configurables. Los iconos son identificadores de recursos; una cadena vacía omite el icono. |
+| `Viewport.Transform`, `renderState`, `compose` | Transforma la posición y orientación del modelo, o entrega un estado propio a su renderer registrado. `render` acepta una modificación de la pose del estado extraído, no de la entidad. El estado debe permanecer intacto hasta que se renderice el fotograma. |
+| `NativeMenuScreen.LayeredSlotSkin` | Separación optativa de base y resaltado; el realce se acota a su ranura. Los pintores `SlotSkin` existentes conservan su composición completa. |
+
+Alterna comandos del extractor y `Layers` dentro de la composición existente. Si el orden depende de elementos que se solapan, separa los grupos con `g.nextStratum()`; no presupongas orden solo a partir del orden de llamada. Usa el tooltip diferido al final para mantenerlo sobre los widgets y el modelo.

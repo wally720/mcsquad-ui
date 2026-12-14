@@ -20,3 +20,9 @@ Para 1.0.0 se exigieron la revisión favorable de RC.1, la equivalencia funciona
 El adaptador cubre acciones discretas. Los editores, desplegables y deslizadores que requieren captura continua siguen en UiScreen o ArtScreen. La narración de un control integrado usa el nombre y la ayuda nativos proporcionados por el mod. No interpreta imágenes ni texto pintado. El consumidor debe reservar el espacio de cualquier Button propio y recrear sus controles cuando cambie la geometría. Los márgenes no amplían el área de clic del inventario.
 
 Cada invalidación sigue afectando a la capa completa. El riesgo de rendimiento de beta.2 se conserva como seguimiento, sin bloqueo de la publicación estable ni nueva campaña en esta fase.
+## Límites residuales en 1.1
+
+- `RichText` sigue la fuente, el idioma y los glifos instalados en Minecraft. No instala proveedores nuevos, no emula fuentes nativas en Java2D y no convierte automáticamente `TooltipComponent` de terceros en `Component`. Usa el tooltip nativo del objeto para conservar extensiones y eventos de NeoForge.
+- El puente comparte controles discretos, no trasplanta toda la gestión de un árbol interactivo a `Screen`. Editores y contenedores de listas nativos mantienen su propio teclado, desplazamiento y narración. No superpongas áreas de entrada.
+- Las regiones sucias no hacen que un pintor arbitrario ejecute menos lógica: limitan la rasterización y transferencia. Dividir en capas sigue siendo preferible para trabajo de pintura independiente. Los filtros que leen píxeles fuera del recorte necesitan repintado completo.
+- Un pase 3D personalizado sigue sujeto a los renderers, luces y recursos del motor. No se promete equivalencia para shaders ni renderizadores de terceros.

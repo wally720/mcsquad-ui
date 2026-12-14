@@ -29,7 +29,8 @@ final class StudioScreen extends ArtScreen {
         "Inventario",
         "Visor 3D",
         "HUD",
-        "Rendimiento"
+        "Rendimiento",
+        "Laboratorio 1.1"
     };
     static final String[] snippets = {
         "",
@@ -40,7 +41,8 @@ final class StudioScreen extends ArtScreen {
         "new NativeMenuScreen<>(menu, inv, title, w, h, theme, slots)",
         "new Viewport(box, zoom, yaw, 0, 0).entity(g, player)",
         "hud.draw(graphics, Theme.night())",
-        "profiler.export(Path.of(\"studio.csv\"))"
+        "profiler.export(Path.of(\"studio.csv\"))",
+        "Dial / Stages / NativeControls / RichText / Viewport"
     };
     static final String[] fonts = {"dejavusans.ttf", "lmroman10-regular.otf", "dejavusansmono.ttf"};
     static final int mint = 0xff69efd0, white = 0xffeff2ff, lilac = 0xffb497ff, muted = 0xffa1accb;
@@ -208,7 +210,7 @@ final class StudioScreen extends ArtScreen {
                                                                 15,
                                                                 white,
                                                                 true)),
-                                label("MCSQUAD    /    1.0").size(110, 0))
+                                label("MCSQUAD    /    1.1").size(110, 0))
                         .size(0, 25));
         body.add(row(7, preview, inspect));
         body.add(
@@ -314,6 +316,7 @@ final class StudioScreen extends ArtScreen {
                 inspect.add(label(() -> Studio.status));
                 inspect.add(label("VRAM   ≈   RGBA"));
             }
+            case 9 -> control("Abrir laboratorio", () -> minecraft.gui.setScreen(new StudioLab(this)));
         }
         last = System.nanoTime();
     }

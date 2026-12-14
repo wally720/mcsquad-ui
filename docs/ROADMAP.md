@@ -21,6 +21,10 @@ Fases 0–4 aprobadas. Fases 5.1 y 5.2 aprobadas técnica y artísticamente en C
 
 * 5.3 aprobada tras la revisión independiente de [1.0.0-rc.1](rc1/RESULTS.md).
 * 5.4 completada con la [publicación estable de 1.0.0](RELEASE-1.0.0.md).
-* 5.5 pendiente. Se ejecutará desde Café de Origen.
+* 5.5 publicada con [Café de Origen 1.6.0 para Minecraft 26.4](https://github.com/wally720/cafedeorigen/releases/tag/v1.6.0-mc26.4), que distribuye la adopción con MCSquad UI 1.0.1.
 
-Las regiones sucias, el texto enriquecido, los indicadores especializados y otras plataformas quedan para evaluación posterior.
+## Evolución de la API 1.x
+
+- 1.0.1 publicada: [versión estable](https://github.com/wally720/mcsquad-ui/releases/tag/v1.0.1) con el rango abierto de NeoForge.
+- 1.1.0: composición híbrida, texto enriquecido, regiones sucias, visor extensible, diales y etapas, con una sola revisión integral de la candidata.
+- [Registro de consumidores](CONSUMERS.md): Café y AWP fundamentan esta entrega. Skins y Market son la siguiente adopción, no parte de la publicación. No se amplía la matriz de Minecraft.

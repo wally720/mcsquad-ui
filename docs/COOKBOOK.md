@@ -27,3 +27,13 @@ Compila las recetas desde la raíz con `./gradlew publish` y luego `./gradlew -p
 ## Inventario adaptable
 
 [MenuExample](../examples/consumer/src/main/java/demo/MenuExample.java) aplica Theme y SlotSkin, reserva espacio para un toggle y omite el control opcional si queda recortado. Art.Type pinta el estado. Las capas de estado y porcentaje cambian por separado, como en la paila de Café de Origen. La entrada y la salida siguen sincronizadas por Machine. En la fábrica de Example puedes devolver `new MenuExample(menu, inv, title, () -> 50)` y después sustituir el porcentaje de muestra por el dato sincronizado.
+## Recetas 1.1
+
+El [consumidor Maven](../examples/consumer/src/main/java/demo/HybridRecipe.java) abre con **F5** desde un mundo. **Workshop** usa un dial de aguja y una banda de etapas. **Archive** compone una ficha enriquecida con el avatar nativo. **Step** mueve el indicador sin invalidar la placa. **Tab** navega entre botones y el editor nativo. La ayuda del botón muestra el `Component` original.
+
+En el cliente de desarrollo de la biblioteca, abre **F7 → Laboratorio 1.1**. Cambia **Identity** para comparar el taller de esmalte y el códice de cobre, **Panelera / V60** para cambiar las etapas y **Advance** para animar la aguja. Los valores y estados son datos de demostración, no temporizadores de recetas.
+
+1. Para un dial estático usa `Dial.paint`; para animarlo calcula el valor con `Dial.interpolate` y una `Motion` acotada.
+2. Para etapas usa `Stages.paint`. Pasa `OptionalDouble.empty()` cuando no exista progreso. Cambia el eje o el pintor para adaptar la presentación.
+3. Para una ficha nativa usa `RichText.wrap`, luego `draw` o `tooltip`. Conserva la ruta original de tooltip de objetos si el contenido depende del motor o de otros mods.
+4. Para integrar sin sustituir una pantalla existente, registra los controles nativos junto a sus widgets y llama a `Layers.frame` durante su extracción. Deja que el anfitrión decida el orden de dibujo.
