@@ -29,6 +29,6 @@ Actualiza a `com.mcsquad:mcsquad-ui:1.0.1` y cambia cualquier rango exacto del c
 3. Adopta de a una capacidad. Elige `RichText` para conservar estilos nativos; `NativeControls` para mantener una `Screen`; un `dirty` explícito si conoces las dos huellas; y diales o etapas si los datos ya existen. Conserva rutas anteriores si el renderer o el tooltip específico ya son correctos.
 
 Véase [integración](INTEGRATION.md#adaptar-11-en-una-pantalla-existente) y el [registro de consumidores](CONSUMERS.md).
-## Probar 1.2.0-rc.1
+## Adoptar 1.2.0
 
-Fija `com.mcsquad:mcsquad-ui:1.2.0-rc.1` y revisa cualquier restricción exacta del descriptor. No hace falta migrar código: conserva tus llamadas existentes y adopta las [tres operaciones](API.md#extensiones-de-12) donde sean útiles.
+Fija `com.mcsquad:mcsquad-ui:1.2.0` y revisa cualquier restricción exacta del descriptor. No hace falta migrar código: conserva tus llamadas existentes y adopta las [tres operaciones](API.md#extensiones-de-12) donde sean útiles.

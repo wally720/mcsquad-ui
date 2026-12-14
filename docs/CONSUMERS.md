@@ -13,7 +13,7 @@ El [informe de reutilización de AWP](https://github.com/wally720/mod-mcsquadAWP
 
 ## Criterios para la siguiente adopción
 
-El siguiente paso es validar Café y AWP con el JAR exacto de la candidata 1.2 sin alterar sus repositorios en esta entrega. Skins y Market no forman parte de la candidata. Los [resultados de 1.1 RC.1](rc1-1.1/RESULTS.md) conservan las intermitencias de Café sin atribuir una causa no demostrada.
+Los binarios publicados de Café 1.6.0 y AWP 1.3.0 se validaron juntos con la candidata 1.2 y se realizó una prueba funcional focalizada con la estable definitiva. Consulte el [informe de promoción](RELEASE-1.2.0.md). Skins y Market no forman parte de esta entrega. Los [resultados de 1.1 RC.1](rc1-1.1/RESULTS.md) conservan las intermitencias de Café sin atribuir una causa no demostrada.
 
 - **Skins:** conservar selección, persistencia y estados de avatar en el mod. Probar encuadre y poses con el visor existente antes de cambiar de renderer.
 - **Market:** conservar la edición, la paginación, el inventario y las operaciones en sus dueños nativos. Adoptar primero fichas traducidas y controles no superpuestos; comprobar foco, Esc, clic único y navegación con teclado.

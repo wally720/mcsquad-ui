@@ -7,3 +7,4 @@ gradlew.bat text eol=crlf
 maven/com/mcsquad/mcsquad-ui/1.1.0-rc.1/** -text whitespace=cr-at-eol
 maven/com/mcsquad/mcsquad-ui/1.1.0/** -text whitespace=cr-at-eol
 maven/com/mcsquad/mcsquad-ui/1.2.0-rc.1/** -text whitespace=cr-at-eol
+maven/com/mcsquad/mcsquad-ui/1.2.0/** -text whitespace=cr-at-eol

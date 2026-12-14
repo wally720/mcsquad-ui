@@ -1,4 +1,4 @@
-# Integración de MCSquad UI 1.1.0
+# Integración de MCSquad UI 1.2.0
 
 Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26.4. El [consumidor](../examples/consumer) es un proyecto Gradle separado. No requiere incluir el código fuente de la biblioteca.
 
@@ -7,12 +7,12 @@ Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26
 ```groovy
 repositories {
     maven {
-        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.1.0/maven/")
+        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.2.0/maven/")
         content { includeGroup 'com.mcsquad' }
     }
 }
 dependencies {
-    implementation 'com.mcsquad:mcsquad-ui:1.1.0'
+    implementation 'com.mcsquad:mcsquad-ui:1.2.0'
 }
 ```
 
@@ -61,17 +61,17 @@ En un visor llama a `view.render(g, entity, skin, 0xf000f0, sideLight)` para alt
 
 ## Lista de adopción
 
-1. Usa la dependencia y el descriptor exactos de esta página. Comprueba el hash con [SHA256SUMS](../artifacts/SHA256SUMS). Para comprobar la etiqueta desde el consumidor ejecuta `./gradlew -p examples/consumer clean build -PuiRepo=https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.1.0/maven/`.
+1. Usa la dependencia y el descriptor exactos de esta página. Comprueba el hash con [SHA256SUMS](../artifacts/SHA256SUMS). Para comprobar la etiqueta desde el consumidor ejecuta `./gradlew -p examples/consumer clean build -PuiRepo=https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.2.0/maven/`.
 2. Instala el mismo JAR de UI y el mod consumidor en la carpeta mods de los perfiles aislados. El consumidor no incorpora la biblioteca dentro de su JAR. El proyecto de ejemplo es de desarrollo, exclúyelo de producción.
 3. Comprueba el registro del menú en dedicado antes de iniciar el cliente. Arranca el cliente sin propiedades para verificar que F7 no abre Studio. En desarrollo añade -Dmcsquad.ui.studio=true a la JVM cliente.
 4. Valida un caso de [recetas](COOKBOOK.md), revisa [compatibilidad](COMPATIBILITY.md) y aplica la [migración](MIGRATION.md). Para texto largo y cantidades de cursor consulta [API](API.md).
 
 ## Distribución estable
 
-El repositorio Maven está en la etiqueta v1.1.0. Usa los [archivos oficiales de la etiqueta](../maven/com/mcsquad/mcsquad-ui/1.1.0/) o la [release estable](https://github.com/wally720/mcsquad-ui/releases/tag/v1.1.0). Para una instalación local, apunta `uiRepo` al directorio `maven` extraído.
+El repositorio Maven está en la etiqueta v1.2.0. Usa los [archivos oficiales de la etiqueta](../maven/com/mcsquad/mcsquad-ui/1.2.0/) o la [release estable](https://github.com/wally720/mcsquad-ui/releases/tag/v1.2.0). Para una instalación local, apunta `uiRepo` a la raíz del ZIP Maven extraído.
 ## Adoptar 1.1 en una pantalla existente
 
-Para compilar la estable localmente, usa el checkout de `v1.1.0`, ejecuta `./gradlew clean build publish` y resuelve `com.mcsquad:mcsquad-ui:1.1.0` desde `build/repository`. No cambies las APIs existentes antes de probar el binario con tu mod.
+Para compilar la estable localmente, usa el checkout de `v1.2.0`, ejecuta `./gradlew clean build publish` y resuelve `com.mcsquad:mcsquad-ui:1.2.0` desde `build/repository`. No cambies las APIs existentes antes de probar el binario con tu mod.
 
 1. En `Screen.init`, registra los botones devueltos por `NativeControls` con `addRenderableWidget`. Mantén `EditBox` y el listado nativo bajo el mismo dueño de eventos. Cierra el puente antes de crear sus sustitutos y en `removed`.
 2. En la extracción, usa `Layers.frame` para los planos rasterizados y llama al renderer original donde corresponda. Aísla el scissor con `try/finally`. Llama a `super.extractRenderState` para extraer los widgets nativos una vez.
@@ -83,4 +83,4 @@ Para que una pestaña o tarjeta use tu renderer, pasa `NativeControls.Painter` e
 La [receta F5](COOKBOOK.md#recetas-11) muestra el ciclo de vida completo. Conserva `UiScreen` o `ArtScreen` si la biblioteca ya posee la entrada de toda la pantalla; usa `NativeMenuScreen` para contenedores sincronizados.
 ## Probar las adiciones de 1.2
 
-En esta rama, el consumidor independiente fija `com.mcsquad:mcsquad-ui:1.2.0-rc.1`. Publica al repositorio local con `./gradlew publish` o apunta `-PuiRepo` a la raíz del ZIP Maven extraído. Sigue la [receta 1.2](COOKBOOK.md#recetas-12) para retirar widgets, dibujar fichas con interlineado explícito y componer el visor nativo.
+El consumidor independiente fija `com.mcsquad:mcsquad-ui:1.2.0`. Publica al repositorio local con `./gradlew publish` o apunta `-PuiRepo` a la raíz del ZIP Maven extraído. Sigue la [receta 1.2](COOKBOOK.md#recetas-12) para retirar widgets, dibujar fichas con interlineado explícito y componer el visor nativo.

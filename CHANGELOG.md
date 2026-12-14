@@ -1,5 +1,9 @@
 # MCSquad UI
 
+## 1.2.0
+
+Promoción de la candidata 1.2.0-rc.1 sin cambios funcionales. Se comprobaron los binarios publicados de Café de Origen 1.6.0 y AWP 1.3.0. Consulta el [informe de validación y equivalencia](docs/RELEASE-1.2.0.md).
+
 ## 1.2.0-rc.1
 
 - `NativeControls.removeControl` libera un botón del puente sin reconstruir los demás.
