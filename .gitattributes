@@ -5,3 +5,4 @@ gradlew.bat text eol=crlf
 
 # Published files must retain the bytes covered by their generated checksums.
 maven/com/mcsquad/mcsquad-ui/1.1.0-rc.1/** -text whitespace=cr-at-eol
+maven/com/mcsquad/mcsquad-ui/1.1.0/** -text whitespace=cr-at-eol

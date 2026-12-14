@@ -22,9 +22,9 @@ Cambia la etiqueta a v1.0.0, la coordenada a `com.mcsquad:mcsquad-ui:1.0.0` y el
 ## Desde 1.0.0
 
 Actualiza a `com.mcsquad:mcsquad-ui:1.0.1` y cambia cualquier rango exacto del consumidor de `[1.0.0]` a `[1.0.1]`. Si tu mod declara también una dependencia de NeoForge, revisa su rango para que admita las versiones que deseas instalar.
-## De 1.0.1 a 1.1.0-rc.1
+## De 1.0.1 o RC.1 a 1.1.0
 
-1. Cambia únicamente la coordenada Maven y, si el descriptor fijaba `[1.0.1]`, el rango de prueba a `[1.1.0-rc.1]`. Mantén los dos JAR separados y verifica sus sumas.
+1. Cambia la coordenada Maven a `com.mcsquad:mcsquad-ui:1.1.0` y, si el descriptor fijaba la versión anterior, actualiza el rango a `[1.1.0]`. Mantén los dos JAR separados y verifica sus sumas.
 2. Compila y prueba la interfaz existente antes de adoptar una API nueva. No hace falta cambiar `String`, `draw` completo, `Viewport` ni los constructores de `NativeMenuScreen`.
 3. Adopta de a una capacidad. Elige `RichText` para conservar estilos nativos; `NativeControls` para mantener una `Screen`; un `dirty` explícito si conoces las dos huellas; y diales o etapas si los datos ya existen. Conserva rutas anteriores si el renderer o el tooltip específico ya son correctos.
 

@@ -19,6 +19,6 @@ El descriptor declara All Rights Reserved. La disponibilidad pública del códig
 La condición beta de NeoForge no determina el ciclo de versiones de MCSquad UI. 1.0.0 mantiene el constructor y las extensiones de beta.2. Conserva Button y SlotWidget nativos. Minecraft sigue fijado en 26.4.
 
 Desde 1.0.1, el rango NeoForge es `[26.4.0.0-beta,)` en ambos lados. El cargador acepta esa versión y las posteriores según su comparador de versiones. La compilación de referencia sigue usando 26.4.0.0-beta. El rango abierto no certifica cambios de API en futuras versiones.
-## Candidata 1.1.0-rc.1
+## Estable 1.1.0
 
-La coordenada fija de la candidata es `com.mcsquad:mcsquad-ui:1.1.0-rc.1`. Conserva Minecraft `[26.4]`, NeoForge `[26.4.0.0-beta,)` con compilación en el mínimo, Java 25 y el wrapper 9.2.1. Los consumidores que fijan exactamente `[1.0.1]` deben actualizar esa restricción para probar la candidata; no es un cambio de firma ni requiere migrar código.
+La coordenada fija es `com.mcsquad:mcsquad-ui:1.1.0`. Conserva Minecraft `[26.4]`, NeoForge `[26.4.0.0-beta,)` con compilación en el mínimo, Java 25 y el wrapper 9.2.1. Los consumidores que fijan exactamente la versión anterior deben actualizar esa restricción; no es un cambio de firma ni requiere migrar código.

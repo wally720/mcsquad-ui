@@ -1,5 +1,9 @@
 # MCSquad UI
 
+## 1.1.0
+
+Promoción de 1.1.0-rc.1 tras revisión favorable. Solo cambian la versión, las coordenadas, la distribución y la documentación. Véanse las [pruebas y la equivalencia](docs/RELEASE-1.1.0.md).
+
 ## 1.1.0-rc.1
 
 - Puente de texto `Component` medido y ajustado con fuentes de Minecraft y ayudas nativas, sin cambiar las firmas `String`.

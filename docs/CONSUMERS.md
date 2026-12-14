@@ -11,6 +11,8 @@ Los resultados históricos describen los binarios que esos informes identifican,
 
 ## Criterios para la siguiente adopción
 
+La promoción de UI a 1.1.0 no cambia el estado de esos mods: Café 1.6.0 está publicado con UI 1.0.1; AWP 1.3.0 continúa en adopción experimental. Skins y Market aún no se han validado con esta versión. Los [resultados de RC.1](rc1-1.1/RESULTS.md) conservan las intermitencias de Café y no atribuyen una causa no demostrada.
+
 - **Skins:** conservar selección, persistencia y estados de avatar en el mod. Probar encuadre y poses con el visor existente antes de cambiar de renderer.
 - **Market:** conservar la edición, la paginación, el inventario y las operaciones en sus dueños nativos. Adoptar primero fichas traducidas y controles no superpuestos; comprobar foco, Esc, clic único y navegación con teclado.
 - **Ambos:** verificar primero el JAR exacto sin migrar la interfaz. No ampliar la matriz de Minecraft ni usar las capturas de otros mods como certificación.
