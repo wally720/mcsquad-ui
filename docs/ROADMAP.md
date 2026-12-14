@@ -27,4 +27,5 @@ Fases 0–4 aprobadas. Fases 5.1 y 5.2 aprobadas técnica y artísticamente en C
 
 - 1.0.1 publicada: [versión estable](https://github.com/wally720/mcsquad-ui/releases/tag/v1.0.1) con el rango abierto de NeoForge.
 - 1.1.0 estable: composición híbrida, texto enriquecido, regiones sucias, visor extensible, diales y etapas. [Promoción de RC.1 sin cambios funcionales](RELEASE-1.1.0.md).
-- [Registro de consumidores](CONSUMERS.md): Café y AWP fundamentan esta entrega. Skins y Market son la siguiente adopción, no parte de la publicación. No se amplía la matriz de Minecraft.
+- Fase 6 cerrada con [AWP 1.3.0 estable](CONSUMERS.md).
+- 1.2.0-rc.1: tres mejoras compatibles derivadas de AWP. La siguiente comprobación es validar Café y AWP con la candidata exacta; no se amplía la matriz de Minecraft.

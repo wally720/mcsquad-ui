@@ -71,7 +71,7 @@ En un visor llama a `view.render(g, entity, skin, 0xf000f0, sideLight)` para alt
 El repositorio Maven está en la etiqueta v1.1.0. Usa los [archivos oficiales de la etiqueta](../maven/com/mcsquad/mcsquad-ui/1.1.0/) o la [release estable](https://github.com/wally720/mcsquad-ui/releases/tag/v1.1.0). Para una instalación local, apunta `uiRepo` al directorio `maven` extraído.
 ## Adoptar 1.1 en una pantalla existente
 
-Para compilar la estable localmente, ejecuta `./gradlew clean build publish` y usa `com.mcsquad:mcsquad-ui:1.1.0` desde `build/repository`. El ejemplo independiente ya fija dicha coordenada. No cambies las APIs existentes antes de probar el binario con tu mod.
+Para compilar la estable localmente, usa el checkout de `v1.1.0`, ejecuta `./gradlew clean build publish` y resuelve `com.mcsquad:mcsquad-ui:1.1.0` desde `build/repository`. No cambies las APIs existentes antes de probar el binario con tu mod.
 
 1. En `Screen.init`, registra los botones devueltos por `NativeControls` con `addRenderableWidget`. Mantén `EditBox` y el listado nativo bajo el mismo dueño de eventos. Cierra el puente antes de crear sus sustitutos y en `removed`.
 2. En la extracción, usa `Layers.frame` para los planos rasterizados y llama al renderer original donde corresponda. Aísla el scissor con `try/finally`. Llama a `super.extractRenderState` para extraer los widgets nativos una vez.
@@ -81,3 +81,6 @@ Para compilar la estable localmente, ejecuta `./gradlew clean build publish` y u
 Para que una pestaña o tarjeta use tu renderer, pasa `NativeControls.Painter` en `addControl`. La devolución de llamada recibe el widget (`isFocused`, `isHovered`, `isActive`) y el nodo de presentación; no debe reenviar clics. Usa `Node.disabled` para sincronizar el estado con el pintor de biblioteca. Para conservar tu PiP, pasa a `Viewport.compose` una fábrica de tu estado registrado; usa el clip entregado y conserva la gestión de recursos en tu renderer. Usa `renderState` si el dispatcher de entidades de Minecraft ya puede presentar tu estado.
 
 La [receta F5](COOKBOOK.md#recetas-11) muestra el ciclo de vida completo. Conserva `UiScreen` o `ArtScreen` si la biblioteca ya posee la entrada de toda la pantalla; usa `NativeMenuScreen` para contenedores sincronizados.
+## Probar las adiciones de 1.2
+
+En esta rama, el consumidor independiente fija `com.mcsquad:mcsquad-ui:1.2.0-rc.1`. Publica al repositorio local con `./gradlew publish` o apunta `-PuiRepo` a la raíz del ZIP Maven extraído. Sigue la [receta 1.2](COOKBOOK.md#recetas-12) para retirar widgets, dibujar fichas con interlineado explícito y componer el visor nativo.

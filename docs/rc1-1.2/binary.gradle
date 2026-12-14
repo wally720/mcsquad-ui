@@ -1,0 +1,13 @@
+allprojects {
+    afterEvaluate {
+        tasks.named('test', Test).configure {
+            def binary = file('artifacts/mcsquad-ui-1.2.0-rc.1.jar')
+            classpath = files(binary) + (classpath - sourceSets.main.output)
+            doFirst {
+                assert binary.isFile()
+                assert classpath.files.first() == binary
+                assert classpath.files.intersect(sourceSets.main.output.files).empty
+            }
+        }
+    }
+}

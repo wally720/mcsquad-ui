@@ -101,4 +101,64 @@ class NativeControlsTest {
             assertEquals("shield", search.getValue());
         }
     }
+
+    @Test void removesOnlyItsOwnControlAndAllowsReuse() {
+        var unmounts = new AtomicInteger();
+        var removed = Node.button("Remove", () -> fail("Retired button fired"))
+                .lifecycle(() -> {}, unmounts::incrementAndGet);
+        var remaining = Node.toggle("Keep", true, value -> {});
+        try (var controls = new NativeControls(Theme.night());
+             var foreign = new NativeControls(Theme.night())) {
+            var button = controls.addControl(removed, AREA, NAME, null);
+            var keep = controls.addControl(remaining, AREA, NAME, null);
+            keep.setFocused(true);
+            assertFalse(foreign.removeControl(button));
+            assertTrue(removed.mounted());
+            assertTrue(controls.removeControl(button));
+            assertFalse(controls.removeControl(button));
+            assertFalse(button.isVisible());
+            button.active = true;
+            assertFalse(button.isActive());
+            button.onPress(SELECT);
+            assertFalse(removed.mounted());
+            assertEquals(1, unmounts.get());
+            assertTrue(remaining.mounted());
+            assertTrue(keep.isFocused());
+            var replacement = controls.addControl(removed, AREA, NAME, null);
+            assertTrue(replacement.isActive());
+        }
+        assertFalse(remaining.mounted());
+        assertFalse(removed.mounted());
+        assertEquals(2, unmounts.get());
+    }
+
+    @Test void actionCanRetireItselfBeforeReturning() {
+        var calls = new AtomicInteger();
+        var button = new AtomicReference<Button>();
+        try (var controls = new NativeControls(Theme.night())) {
+            var node = Node.button("Dismiss", () -> {
+                calls.incrementAndGet();
+                assertTrue(controls.removeControl(button.get()));
+                button.get().onPress(SELECT);
+            });
+            button.set(controls.addControl(node, AREA, NAME, null));
+            button.get().setFocused(true);
+            button.get().onPress(SELECT);
+            assertEquals(1, calls.get());
+            assertFalse(node.mounted());
+        }
+    }
+
+    @Test void failedUnmountLeavesTheControlRetired() {
+        var failure = new IllegalStateException("Unmount failed");
+        try (var controls = new NativeControls(Theme.night())) {
+            var node = Node.button("Dismiss", () -> fail("Retired button fired"))
+                    .lifecycle(() -> {}, () -> { throw failure; });
+            var button = controls.addControl(node, AREA, NAME, null);
+            assertSame(failure, assertThrows(IllegalStateException.class, () -> controls.removeControl(button)));
+            assertFalse(controls.removeControl(button));
+            assertFalse(button.isActive());
+            button.onPress(SELECT);
+        }
+    }
 }

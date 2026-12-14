@@ -37,3 +37,11 @@ En el cliente de desarrollo de la biblioteca, abre **F7 → Laboratorio 1.1**. C
 2. Para etapas usa `Stages.paint`. Pasa `OptionalDouble.empty()` cuando no exista progreso. Cambia el eje o el pintor para adaptar la presentación.
 3. Para una ficha nativa usa `RichText.wrap`, luego `draw` o `tooltip`. Conserva la ruta original de tooltip de objetos si el contenido depende del motor o de otros mods.
 4. Para integrar sin sustituir una pantalla existente, registra los controles nativos junto a sus widgets y llama a `Layers.frame` durante su extracción. Deja que el anfitrión decida el orden de dibujo.
+
+## Recetas 1.2
+
+El [ejemplo compilable](../examples/consumer/src/main/java/demo/HybridRecipe.java) (**F5**) muestra los tres cambios:
+
+1. **Dismiss** solicita la retirada desde su acción. En `Screen.tick()`, fuera del recorrido de eventos, llama a `clearFocus()` si `getFocused() == button`, luego a `removeWidget(button)` y finalmente a `controls.removeControl(button)`. Si necesitas mantener la navegación, asigna el foco a un widget sobreviviente. No desmontes las listas desde la acción: el despacho de ratón aún puede asignar foco al botón al regresar del callback.
+2. `RichText.wrap(font, card, width, 11)` mantiene los estilos y usa 11 píxeles lógicos entre líneas. Usa `layout.height()` para reservar espacio y `layout.draw(...)` dentro del scissor de la ficha.
+3. **Archive** muestra el avatar con `view.compose(g, (v, clip) -> v.entityRenderState(state, transform, clip))`. El estado preparado conserva luz empaquetada y pose. Usa `view.transform(alturaDelModelo)` o tu propio encuadre.

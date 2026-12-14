@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.OptionalDouble;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -27,6 +28,9 @@ final class HybridRecipe extends Screen {
     private int sample = 7;
     private Box panel, meter, preview, workflow;
     private EditBox search;
+    private Button dismiss;
+    private boolean dismissRequested, dismissed;
+    private RichText.Layout card;
 
     HybridRecipe() { super(Component.literal("Hybrid recipe")); }
 
@@ -36,8 +40,9 @@ final class HybridRecipe extends Screen {
         controls.close();
         int w = Math.min(230, width), x = (width - w) / 2;
         panel = new Box(x, 37, w, Math.max(0, height - 65));
+        card = RichText.wrap(font, CARD, Math.max(1, w - 14), 11);
         int side = Math.max(0, Math.min(w / 3, panel.h() - 43));
-        meter = new Box(x + 9, panel.y() + 24, side, side);
+        meter = new Box(x + 9, panel.y() + 8 + card.height(), side, side);
         preview = new Box(panel.right() - side - 11, meter.y(), side, side);
         workflow = new Box(x + 6, panel.bottom() - 23, w - 12, 18);
         coffee = Node.button("Workshop", () -> select(false)).selected(!archive);
@@ -49,10 +54,26 @@ final class HybridRecipe extends Screen {
         addRenderableWidget(controls.addControl(Node.button("Step", () -> sample = (sample + 1) % 17),
                 new Box(x + 147, 13, 57, 19), Component.literal("Step"), null));
         String query = search == null ? "" : search.getValue();
-        search = new EditBox(font, x, height - 23, Math.max(1, w), 18, Component.literal("Search"));
+        search = new EditBox(font, x, height - 23, Math.max(1, w - 72), 18, Component.literal("Search"));
         search.setValue(query);
         search.setHint(Component.literal("Native search"));
         addRenderableWidget(search);
+        dismiss = dismissed ? null : addRenderableWidget(controls.addControl(
+                Node.button("Dismiss", () -> dismissRequested = true),
+                new Box(x + w - 66, height - 23, 66, 18), Component.literal("Dismiss"), null));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!dismissRequested || dismiss == null) return;
+        dismissRequested = false;
+        dismissed = true;
+        // Native mouse dispatch can assign focus after the action returns.
+        if (getFocused() == dismiss) clearFocus();
+        removeWidget(dismiss);
+        controls.removeControl(dismiss);
+        dismiss = null;
     }
 
     private void select(boolean showArchive) {
@@ -72,10 +93,21 @@ final class HybridRecipe extends Screen {
                     art -> workflow().paint(art, workflow, Stages.Axis.HORIZONTAL, theme));
         });
         // Keep native font providers and item/entity extraction; no Java2D flattening.
-        RichText.wrap(font, CARD, Math.max(1, panel.w() - 14))
-                .draw(g, panel.x() + 7, panel.y() + 5, -1, false);
-        if (archive && minecraft.player != null && preview.w() > 0)
-            new Viewport(preview, preview.w() * .45f, .35f, -.1f, 0).entity(g, minecraft.player);
+        g.enableScissor(panel.x(), panel.y(), panel.right(), panel.bottom());
+        try {
+            card.draw(g, panel.x() + 7, panel.y() + 5, -1, false);
+            if (archive && minecraft.player != null && preview.w() > 0) {
+                var player = minecraft.player;
+                var avatar = minecraft.getEntityRenderDispatcher().getRenderer(player).createRenderState(player, 1);
+                avatar.nameTag = null;
+                avatar.lightCoords = 0xf000f0;
+                var view = new Viewport(preview, preview.w() * .45f, .35f, -.1f, 0);
+                view.compose(g, (viewport, scissor) -> viewport.entityRenderState(avatar,
+                        viewport.transform(avatar.boundingBoxHeight), scissor));
+            }
+        } finally {
+            g.disableScissor();
+        }
         super.extractRenderState(g);
     }
 

@@ -1,6 +1,6 @@
 # Guía para Codex · MCSquad UI 1.x
 
-La estable 1.1.0 conserva las clases y los recursos funcionales de RC.1. Consulta el [informe de promoción](docs/RELEASE-1.1.0.md) antes de reutilizar su evidencia.
+La estable 1.1.0 conserva las clases y los recursos funcionales de su candidata. Consulta el [informe de promoción](docs/RELEASE-1.1.0.md) antes de reutilizar su evidencia. AWP 1.3.0 cerró la fase 6. Para adoptar la candidata 1.2 consulta las [recetas](docs/COOKBOOK.md#recetas-12): retira widgets entre recorridos, conserva el estilo nativo y usa el PiP nativo cuando no necesites el pase de luz de UI.
 
 1. Identifica el lado de ejecución. Registra MenuType y reglas en código común. Mantén pantallas, teclas, fuentes, modelos y HUD en clases cliente. Usa Java 25, Gradle 9.2.1 y la matriz de [compatibilidad](docs/COMPATIBILITY.md).
 2. Lee [integración](docs/INTEGRATION.md) y elige una [receta compilada](docs/COOKBOOK.md). Para widgets nativos usa UiScreen. Para arte suavizado usa ArtScreen. Para contenedores usa NativeMenuScreen. Para elementos pasivos usa Hud. No copies Surface, ModelPass, Studio ni menús de demostración en el consumidor.

@@ -132,12 +132,18 @@ public record Viewport(Box area, float zoom, float yaw, float pitch, int backgro
     public void renderState(GuiGraphicsExtractor g, EntityRenderState state, Transform transform,
             Lighting.Entry lighting) {
         if (area.w() == 0 || area.h() == 0) return;
-        var cameraAngle = transform.cameraAngle();
-        var model = new GuiEntityRenderState(state, new Vector3f(transform.translation()),
-                new Quaternionf(transform.rotation()), cameraAngle == null ? null : new Quaternionf(cameraAngle),
-                area.x(), area.y(), area.right(), area.bottom(), zoom, g.peekScissorStack());
+        var model = entityRenderState(state, transform, g.peekScissorStack());
         background(g);
         g.submitPictureInPictureRenderState(ModelPass.state(model, lighting));
+    }
+
+    /** Builds the vanilla PiP state without changing the entity state or submitting a pass. */
+    public GuiEntityRenderState entityRenderState(EntityRenderState state, Transform transform,
+            @Nullable ScreenRectangle scissor) {
+        var cameraAngle = transform.cameraAngle();
+        return new GuiEntityRenderState(state, new Vector3f(transform.translation()),
+                new Quaternionf(transform.rotation()), cameraAngle == null ? null : new Quaternionf(cameraAngle),
+                area.x(), area.y(), area.right(), area.bottom(), zoom, scissor);
     }
 
     /** Composes a custom PiP without replacing its state, renderer, or lighting. */

@@ -103,7 +103,7 @@ public final class NativeControls implements AutoCloseable {
 
         @Override
         public boolean isActive() {
-            return super.isActive() && !node.disabled() && enabled.getAsBoolean();
+            return !retired && super.isActive() && !node.disabled() && enabled.getAsBoolean();
         }
 
         @Override
@@ -145,6 +145,7 @@ public final class NativeControls implements AutoCloseable {
 
         @Override
         protected void extractContents(GuiGraphicsExtractor g) {
+            if (retired) return;
             boolean active = isActive();
             updateLayout();
             scene.focusControl(active && isFocused());
@@ -159,6 +160,28 @@ public final class NativeControls implements AutoCloseable {
                         art -> scene.draw(art, theme, x, y)));
             }
         }
+
+        private void retire() {
+            retired = true;
+            active = false;
+        }
+
+        private void release() {
+            try (Scene mounted = scene; Layers layers = face) {
+                // Close both resources even if an unmount callback fails.
+            }
+        }
+    }
+
+    /**
+     * Retire a control owned by this bridge, returning false if it is absent.
+     * The host screen remains responsible for clearing focus and unregistering the widget.
+     */
+    public boolean removeControl(Button button) {
+        if (!(button instanceof Control control) || !controls.remove(control)) return false;
+        control.retire();
+        control.release();
+        return true;
     }
 
     /** Release current controls on screen rebuild or removal. The bridge can then be reused. */
@@ -166,14 +189,11 @@ public final class NativeControls implements AutoCloseable {
     public void close() {
         List<Control> retired = List.copyOf(controls);
         controls.clear();
-        retired.forEach(button -> {
-            button.retired = true;
-            button.active = false;
-        });
+        retired.forEach(Control::retire);
         RuntimeException failure = null;
         for (Control button : retired) {
-            try (Scene scene = button.scene; Layers face = button.face) {
-                // Close both resources even if an unmount callback fails.
+            try {
+                button.release();
             } catch (RuntimeException error) {
                 if (failure == null) failure = error;
                 else if (failure != error) failure.addSuppressed(error);

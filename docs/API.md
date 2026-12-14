@@ -197,6 +197,8 @@ Minecraft asigna foco mediante tabulador y navegación direccional. Scene.focusC
 La pantalla posee las escenas y capas de sus controles y las cierra al reinicializar o salir. Llama siempre a super.init() y super.removed(). Conserva el estado fuera del widget durante la reconstrucción. El consumidor es dueño de los recursos que abre en sus callbacks. No retengas Art ni GuiGraphicsExtractor entre fotogramas. Layers.frame descarta entradas omitidas y atiende recargas. Dentro de decorate usa layers directamente, sin anidar frame. Asigna claves estables y revisiones independientes para progreso y estado. SlotWidget ya lee las pilas sincronizadas. Si el fondo o SlotSkin depende de ellas, incluye sus cambios en artworkRevision(). Una revisión repinta la capa completa.
 ## Extensiones de 1.1
 
+Las adiciones compatibles de la candidata se describen en [API 1.2](#extensiones-de-12).
+
 | API | Contrato |
 |---|---|
 | `RichText.wrap(Font, Component, int)` | Mide y ajusta en píxeles lógicos usando la fuente nativa. `Layout` permite dibujar o solicitar tooltip; vuelve a medir al cambiar texto, idioma, fuente o anchura. |
@@ -208,3 +210,12 @@ La pantalla posee las escenas y capas de sus controles y las cierra al reinicial
 | `NativeMenuScreen.LayeredSlotSkin` | Separación optativa de base y resaltado; el realce se acota a su ranura. Los pintores `SlotSkin` existentes conservan su composición completa. |
 
 Alterna comandos del extractor y `Layers` dentro de la composición existente. Si el orden depende de elementos que se solapan, separa los grupos con `g.nextStratum()`; no presupongas orden solo a partir del orden de llamada. Usa el tooltip diferido al final para mantenerlo sobre los widgets y el modelo.
+## Extensiones de 1.2
+
+| API cliente | Contrato |
+|---|---|
+| `boolean NativeControls.removeControl(Button)` | Retira el botón de este puente y libera su `Scene` y sus `Layers`. Devuelve `false` si es ajeno o ya se retiró. El botón queda inerte antes de liberar; si el desmontaje falla, propaga el fallo sin reinsertarlo. Puede llamarse desde la acción. No toca el foco ni las listas de la pantalla. |
+| `RichText.wrap(Font, Component, int maxWidth, int lineHeight)` y variante `List<? extends Component>` | Ambos tamaños deben ser positivos. `Layout.lineHeight()` devuelve el interlineado efectivo; `height()` mide una celda por línea, incluso vacía, y `draw()` usa el mismo paso. Las firmas anteriores conservan `font.lineHeight`; los tooltips conservan su espaciado nativo. |
+| `GuiEntityRenderState Viewport.entityRenderState(EntityRenderState, Transform, @Nullable ScreenRectangle)` | Construye el estado exacto del PiP nativo con la caja y el zoom del visor. Copia traslación, rotación y cámara si existe; retiene el estado de entidad sin modificar su pose ni luz. Mantén ese estado sin cambios hasta renderizar el fotograma. |
+
+Para secuencias de foco, recorte y composición, consulta las [recetas compilables](COOKBOOK.md#recetas-12).

@@ -26,3 +26,9 @@ Cada invalidación sigue afectando a la capa completa. El riesgo de rendimiento 
 - El puente comparte controles discretos, no trasplanta toda la gestión de un árbol interactivo a `Screen`. Editores y contenedores de listas nativos mantienen su propio teclado, desplazamiento y narración. No superpongas áreas de entrada.
 - Las regiones sucias no hacen que un pintor arbitrario ejecute menos lógica: limitan la rasterización y transferencia. Dividir en capas sigue siendo preferible para trabajo de pintura independiente. Los filtros que leen píxeles fuera del recorte necesitan repintado completo.
 - Un pase 3D personalizado sigue sujeto a los renderers, luces y recursos del motor. No se promete equivalencia para shaders ni renderizadores de terceros.
+
+## Límites en 1.2
+
+- Retirar del puente no desregistra el botón de la pantalla ni libera recursos privados del pintor.
+- El interlineado no cambia la altura de glifos, no habilita recorte automático y no se aplica a tooltips nativos.
+- El auxiliar PiP no crea, copia ni administra avatares; tampoco aplica el pase de iluminación de `Viewport.renderState`.

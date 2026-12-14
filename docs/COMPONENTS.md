@@ -44,6 +44,8 @@ En alpha.2, ScrollView admite una [ventana de filas de altura fija](API.md#super
 Para catálogos extensos usa virtualList con filas de altura fija. En inventarios emplea SlotSkin para la geometría, Details para cantidades o texto y el menú nativo para transferencias. Usa Hud con nodos pasivos o con capas si necesitas ritmos distintos. Usa Viewport en composición para preservar objetos, equipo y materiales nativos. Los ejemplos están en [recetas](COOKBOOK.md). Los 19 controles del catálogo y estos adaptadores se versionan según [compatibilidad](COMPATIBILITY.md).
 ## Instrumentación y estados de proceso (1.1)
 
+Para fichas con espaciado editorial y acciones retirables, consulta las [recetas de composición 1.2](COOKBOOK.md#recetas-12). El anfitrión conserva el foco y el renderer nativo.
+
 `Dial` dibuja una escala circular o semicircular en `Art`. La aguja es opcional; el relleno del arco, las divisiones y las zonas representan el mismo rango. Usa `Style` para colores distintos o dibuja otra forma y tipografía con `fraction`, `angle` y `zones`.
 
 `Stages` presenta etapas horizontales o verticales con estado, icono, etiqueta y progreso opcional. El pintor personalizado recibe cada caja recortada y el estado explícito. Para una transición suave, el consumidor interpola el progreso visible; no modifica el estado de la receta.

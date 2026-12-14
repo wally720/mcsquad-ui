@@ -1,5 +1,13 @@
 # MCSquad UI
 
+## 1.2.0-rc.1
+
+- `NativeControls.removeControl` libera un botón del puente sin reconstruir los demás.
+- `RichText.wrap` admite interlineado explícito para medir y dibujar fichas; no cambia los tooltips nativos.
+- `Viewport.entityRenderState` construye el estado PiP nativo sin sustituir su renderer.
+
+Las tres mejoras proceden de la [adopción de AWP](docs/CONSUMERS.md). Véanse las [recetas](docs/COOKBOOK.md#recetas-12) y el [informe de la candidata](docs/rc1-1.2/RESULTS.md).
+
 ## 1.1.0
 
 Promoción de 1.1.0-rc.1 tras revisión favorable. Solo cambian la versión, las coordenadas, la distribución y la documentación. Véanse las [pruebas y la equivalencia](docs/RELEASE-1.1.0.md).

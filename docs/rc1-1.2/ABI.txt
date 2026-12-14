@@ -1,0 +1,8 @@
+1.0.0 -> 1.2.0-rc.1: 41 types, 458 members, 0 missing or changed declarations
+1.0.1 -> 1.2.0-rc.1: 41 types, 458 members, 0 missing or changed declarations
+1.1.0 -> 1.2.0-rc.1: 56 types, 550 members, 0 missing or changed declarations
+  Added com.mcsquad.ui.client.NativeControls: public boolean removeControl(net.minecraft.client.gui.components.Button); descriptor: (Lnet/minecraft/client/gui/components/Button;)Z
+  Added com.mcsquad.ui.client.RichText: public static com.mcsquad.ui.client.RichText$Layout wrap(net.minecraft.client.gui.Font, java.util.List<? extends net.minecraft.network.chat.Component>, int, int); descriptor: (Lnet/minecraft/client/gui/Font;Ljava/util/List;II)Lcom/mcsquad/ui/client/RichText$Layout;
+  Added com.mcsquad.ui.client.RichText: public static com.mcsquad.ui.client.RichText$Layout wrap(net.minecraft.client.gui.Font, net.minecraft.network.chat.Component, int, int); descriptor: (Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;II)Lcom/mcsquad/ui/client/RichText$Layout;
+  Added com.mcsquad.ui.client.RichText$Layout: public int lineHeight(); descriptor: ()I
+  Added com.mcsquad.ui.client.Viewport: public net.minecraft.client.renderer.state.gui.pip.GuiEntityRenderState entityRenderState(net.minecraft.client.renderer.entity.state.EntityRenderState, com.mcsquad.ui.client.Viewport$Transform, net.minecraft.client.gui.navigation.ScreenRectangle); descriptor: (Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mcsquad/ui/client/Viewport$Transform;Lnet/minecraft/client/gui/navigation/ScreenRectangle;)Lnet/minecraft/client/renderer/state/gui/pip/GuiEntityRenderState;
