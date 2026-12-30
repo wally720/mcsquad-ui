@@ -1,18 +1,18 @@
-# Integración de MCSquad UI 1.2.0
+# Integración de MCSquad UI 2.0.0
 
-Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.0.0-beta para Minecraft 26.4. El [consumidor](../examples/consumer) es un proyecto Gradle separado. No requiere incluir el código fuente de la biblioteca.
+Usa Gradle 9.2.1, Java 25 y un proyecto NeoForge 26.4.1.7-beta para Minecraft 26.4.1. El [consumidor](../examples/consumer) es un proyecto Gradle separado. No requiere incluir el código fuente de la biblioteca.
 
 ## Dependencia Maven
 
 ```groovy
 repositories {
     maven {
-        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.2.0/maven/")
+        url = uri("https://raw.githubusercontent.com/wally720/mcsquad-ui/v2.0.0/maven/")
         content { includeGroup 'com.mcsquad' }
     }
 }
 dependencies {
-    implementation 'com.mcsquad:mcsquad-ui:1.2.0'
+    implementation 'com.mcsquad:mcsquad-ui:2.0.0'
 }
 ```
 
@@ -44,12 +44,12 @@ Usa Art para trazados vectoriales cuando el backend sea ArtScreen. Las fuentes y
 
 - [NativeMenuScreen](../src/main/java/com/mcsquad/ui/client/NativeMenuScreen.java) recibe el menú sincronizado del juego. Para un menú registrado, úsalo en la fábrica de pantalla de ese MenuType con el menú y el inventario que Minecraft entrega. El pintor de slot recibe coordenadas absolutas y hover. Conserva posiciones, widgets, cantidades, tooltip y eventos nativos. Nunca cambies el ItemStack desde ese pintor. El [laboratorio](../src/main/java/com/mcsquad/ui/client/Studio.java) abre el inventario de supervivencia solo si es el menú activo.
 - [Viewport](../src/main/java/com/mcsquad/ui/client/Viewport.java) acepta caja, zoom en píxeles lógicos por unidad, yaw y pitch en radianes y fondo ARGB. Usa entity(g, player) para el avatar equipado. Para una entidad recién construida y separada del mundo llama a Viewport.preview una sola vez. Para objetos o bloques con forma de ítem usa item(g, stack) o conserva una ItemEntity de previsualización. render permite sustituir PlayerSkin y la luz empaquetada del estado. El renderer decide si respeta esa luz.
-- [Hud](../src/main/java/com/mcsquad/ui/client/Hud.java) conserva una Scene para controles pasivos. Registra su draw en RegisterGuiLayersEvent con un nombre propio. Ancla el nodo raíz, por ejemplo con `anchor(END, START).margin(10)`. Llama a close cuando dejes de mostrarlo. Para notificaciones controla el tiempo de vida desde el propietario.
+- [Hud](../src/main/java/com/mcsquad/ui/client/Hud.java) conserva una Scene para controles pasivos. Registra su draw en RegisterHudLayersEvent con un nombre propio. Ancla el nodo raíz, por ejemplo con `anchor(END, START).margin(10)`. Llama a close cuando dejes de mostrarlo. Para notificaciones controla el tiempo de vida desde el propietario.
 - [Responsive](../src/main/java/com/mcsquad/ui/Responsive.java) resuelve medidas lógicas. `fixed(180)` limita la caja al espacio disponible. `new Responsive(.2, 80, 160).resolve(width)` da un quinto del espacio con límites. `flow(width, 480, 6, children)` construye fila o columna en el punto de corte y `fit(area, 640, 360)` calcula el factor proporcional. Vuelve a resolver en init o al redimensionar. El layout no cambia la escala global del usuario.
 
 ## Validar el consumidor Aurora
 
-[Example](../examples/consumer/src/main/java/demo/Example.java) instala el tema dawn y registra la pantalla con DeferredClientRegister.MenuScreen. F6 muestra ArtScreen, Viewport y un pulso a 15 Hz. F4 monta y desmonta el HUD. [Machine](../examples/consumer/src/main/java/demo/Machine.java) registra el MenuType común. Instala biblioteca y consumidor en ambos lados. Activa exclusivamente en el servidor de QA aislado `-Dstudio.consumer.qa=true`. Desde consola usa `execute as Test115 run ui_bench` con el nombre del jugador. `ui_count` escribe los cuatro recuentos y por jugador nombre, manzanas en inventario, manzanas en cursor y menú abierto. No expongas estos comandos de laboratorio en producción.
+[Example](../examples/consumer/src/main/java/demo/Example.java) instala el tema dawn y registra la pantalla con DependentDeferredRegister.createMenuScreens. F6 muestra ArtScreen, Viewport y un pulso a 15 Hz. F4 monta y desmonta el HUD. [Machine](../examples/consumer/src/main/java/demo/Machine.java) registra el MenuType común. Instala biblioteca y consumidor en ambos lados. Activa exclusivamente en el servidor de QA aislado `-Dstudio.consumer.qa=true`. Desde consola usa `execute as Test115 run ui_bench` con el nombre del jugador. `ui_count` escribe los cuatro recuentos y por jugador nombre, manzanas en inventario, manzanas en cursor y menú abierto. No expongas estos comandos de laboratorio en producción.
 
 El servidor comparte tres entradas de manzanas y una salida precargada por sesión. El cliente construye un contenedor espejo. Mantén mayPlace, quickMoveStack y las reglas del dominio en el menú. El fondo recibe Art y puede combinar máscara, degradado y fuentes empaquetadas. En SlotSkin el Canvas real es Art. En decorate añade indicadores antes del pase nativo. Para ejemplos de anclaje, notificación y aro consulta [ArtDirection](../src/main/java/com/mcsquad/ui/client/ArtDirection.java). Usa los [contratos públicos](API.md) en tus mods.
 
@@ -61,17 +61,17 @@ En un visor llama a `view.render(g, entity, skin, 0xf000f0, sideLight)` para alt
 
 ## Lista de adopción
 
-1. Usa la dependencia y el descriptor exactos de esta página. Comprueba el hash con [SHA256SUMS](../artifacts/SHA256SUMS). Para comprobar la etiqueta desde el consumidor ejecuta `./gradlew -p examples/consumer clean build -PuiRepo=https://raw.githubusercontent.com/wally720/mcsquad-ui/v1.2.0/maven/`.
+1. Usa la dependencia y el descriptor exactos de esta página. Comprueba el hash con [SHA256SUMS](../artifacts/SHA256SUMS). Para comprobar la etiqueta desde el consumidor ejecuta `./gradlew -p examples/consumer clean build -PuiRepo=https://raw.githubusercontent.com/wally720/mcsquad-ui/v2.0.0/maven/`.
 2. Instala el mismo JAR de UI y el mod consumidor en la carpeta mods de los perfiles aislados. El consumidor no incorpora la biblioteca dentro de su JAR. El proyecto de ejemplo es de desarrollo, exclúyelo de producción.
 3. Comprueba el registro del menú en dedicado antes de iniciar el cliente. Arranca el cliente sin propiedades para verificar que F7 no abre Studio. En desarrollo añade -Dmcsquad.ui.studio=true a la JVM cliente.
 4. Valida un caso de [recetas](COOKBOOK.md), revisa [compatibilidad](COMPATIBILITY.md) y aplica la [migración](MIGRATION.md). Para texto largo y cantidades de cursor consulta [API](API.md).
 
 ## Distribución estable
 
-El repositorio Maven está en la etiqueta v1.2.0. Usa los [archivos oficiales de la etiqueta](../maven/com/mcsquad/mcsquad-ui/1.2.0/) o la [release estable](https://github.com/wally720/mcsquad-ui/releases/tag/v1.2.0). Para una instalación local, apunta `uiRepo` a la raíz del ZIP Maven extraído.
+El repositorio Maven está en la etiqueta v2.0.0. Usa los [archivos oficiales de la etiqueta](../maven/com/mcsquad/mcsquad-ui/2.0.0/) o la [release estable](https://github.com/wally720/mcsquad-ui/releases/tag/v2.0.0). Para una instalación local, apunta `uiRepo` a la raíz del ZIP Maven extraído.
 ## Adoptar 1.1 en una pantalla existente
 
-Para compilar la estable localmente, usa el checkout de `v1.2.0`, ejecuta `./gradlew clean build publish` y resuelve `com.mcsquad:mcsquad-ui:1.2.0` desde `build/repository`. No cambies las APIs existentes antes de probar el binario con tu mod.
+Para compilar la estable localmente, usa el checkout de `v2.0.0`, ejecuta `./gradlew clean build publish` y resuelve `com.mcsquad:mcsquad-ui:2.0.0` desde `build/repository`. No cambies las APIs existentes antes de probar el binario con tu mod.
 
 1. En `Screen.init`, registra los botones devueltos por `NativeControls` con `addRenderableWidget`. Mantén `EditBox` y el listado nativo bajo el mismo dueño de eventos. Cierra el puente antes de crear sus sustitutos y en `removed`.
 2. En la extracción, usa `Layers.frame` para los planos rasterizados y llama al renderer original donde corresponda. Aísla el scissor con `try/finally`. Llama a `super.extractRenderState` para extraer los widgets nativos una vez.
@@ -83,4 +83,4 @@ Para que una pestaña o tarjeta use tu renderer, pasa `NativeControls.Painter` e
 La [receta F5](COOKBOOK.md#recetas-11) muestra el ciclo de vida completo. Conserva `UiScreen` o `ArtScreen` si la biblioteca ya posee la entrada de toda la pantalla; usa `NativeMenuScreen` para contenedores sincronizados.
 ## Probar las adiciones de 1.2
 
-El consumidor independiente fija `com.mcsquad:mcsquad-ui:1.2.0`. Publica al repositorio local con `./gradlew publish` o apunta `-PuiRepo` a la raíz del ZIP Maven extraído. Sigue la [receta 1.2](COOKBOOK.md#recetas-12) para retirar widgets, dibujar fichas con interlineado explícito y componer el visor nativo.
+El consumidor independiente fija `com.mcsquad:mcsquad-ui:2.0.0`. Publica al repositorio local con `./gradlew publish` o apunta `-PuiRepo` a la raíz del ZIP Maven extraído. Sigue la [receta 1.2](COOKBOOK.md#recetas-12) para retirar widgets, dibujar fichas con interlineado explícito y componer el visor nativo.

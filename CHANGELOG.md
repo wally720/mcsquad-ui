@@ -1,5 +1,9 @@
 # MCSquad UI
 
+## 2.0.0
+
+Migración a Minecraft 26.4.1 y NeoForge 26.4.1.7-beta, con mínimo 26.4.1.1-beta y sin máximo. Cambia la firma pública de `Studio.register`. Consulta la [migración](docs/COMPATIBILITY.md) y las [pruebas](docs/RELEASE-2.0.0.md).
+
 ## 1.2.0
 
 Promoción de la candidata 1.2.0-rc.1 sin cambios funcionales. Se comprobaron los binarios publicados de Café de Origen 1.6.0 y AWP 1.3.0. Consulta el [informe de validación y equivalencia](docs/RELEASE-1.2.0.md).

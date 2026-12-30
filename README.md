@@ -1,8 +1,8 @@
 # MCSquad UI
 
-Biblioteca gráfica de MCSquad para Minecraft **26.4**, NeoForge desde **26.4.0.0-beta**, Java **25** y Gradle **9.2.1**. La versión estable **1.2.0** conserva la implementación de la candidata aprobada.
+Biblioteca gráfica de MCSquad para Minecraft **26.4.1 o posterior**, NeoForge desde **26.4.1.1-beta** (compilación: **26.4.1.7-beta**), Java **25** y Gradle **9.2.1**. **2.0.0** cambia el evento de registro del HUD. Si usás 1.x, revisá la [migración](docs/COMPATIBILITY.md) antes de actualizar.
 
-[Descargar estable](https://github.com/wally720/mcsquad-ui/releases/tag/v1.2.0) · [SHA-256](artifacts/SHA256SUMS) · [Validación y equivalencia](docs/RELEASE-1.2.0.md) · [Registro de consumidores](docs/CONSUMERS.md)
+[Descargar estable](https://github.com/wally720/mcsquad-ui/releases/tag/v2.0.0) · [SHA-256](artifacts/SHA256SUMS) · [Validación de 2.0.0](docs/RELEASE-2.0.0.md) · [Registro de consumidores](docs/CONSUMERS.md)
 
 La versión 1.2 añade retirada individual de controles, interlineado configurable y construcción directa del estado PiP nativo. Consulta las [recetas compilables](docs/COOKBOOK.md#recetas-12).
 **Fases 0–4 aprobadas. Adopción 5.1 y 5.2 aprobada técnica y artísticamente. Fase 5.3 aprobada tras revisión independiente. Fase 5.4 completada con la publicación estable de 1.0.0.** F8 abre sucesivamente Brisa, El relicario y Núcleo. F9 alterna la visibilidad y cambia el diseño en cada activación. [Capturas](docs/beta2/images) · [Comparaciones](docs/beta2/RESULTS.md)

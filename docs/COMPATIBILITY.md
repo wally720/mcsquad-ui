@@ -1,5 +1,13 @@
 # Compatibilidad y distribución
 
+## 2.0.0 · Migración desde 1.x
+
+La biblioteca y el consumidor compilan con NeoForge `26.4.1.7-beta`. El descriptor admite NeoForge `[26.4.1.1-beta,)` y Minecraft `[26.4.1,)` en ambos lados. Los rangos incluyen 26.4.2 y posteriores sin máximo; no garantizan compatibilidad binaria con versiones futuras. Los JAR publicados conservan sus rangos originales.
+
+Actualiza la dependencia a `com.mcsquad:mcsquad-ui:2.0.0` y la restricción de tu descriptor. Si enlazabas `Studio.register(RegisterGuiLayersEvent)`, esa firma ya no existe: NeoForge usa `RegisterHudLayersEvent`. Registra tu propio HUD con ese evento, sin depender de Studio. Para pantallas de menú utiliza `DependentDeferredRegister.createMenuScreens`. Recompila y prueba tu mod en el juego. Para Minecraft 26.4 conserva la [versión 1.2.0](RELEASE-1.2.0.md).
+
+## Historial
+
 | Elemento | Política de 1.0.1 |
 |---|---|
 | Coordenada fija | com.mcsquad:mcsquad-ui:1.0.1 |

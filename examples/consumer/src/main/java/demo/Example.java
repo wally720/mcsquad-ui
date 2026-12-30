@@ -43,7 +43,7 @@ public class Example {
 
         static void bind(IEventBus bus) {
             var screens =
-                    new net.neoforged.neoforge.client.registries.DeferredClientRegister.MenuScreen(
+                    net.neoforged.neoforge.client.registries.DependentDeferredRegister.createMenuScreens(
                             "studio_consumer");
             screens.<Machine, NativeMenuScreen<Machine>>registerScreen(
                     Machine.TYPE,
@@ -126,7 +126,7 @@ public class Example {
         }
 
         @SubscribeEvent
-        public static void register(RegisterGuiLayersEvent e) {
+        public static void register(RegisterHudLayersEvent e) {
             e.registerAboveAll(
                     Identifier.parse("studio_consumer:clock"),
                     g -> {

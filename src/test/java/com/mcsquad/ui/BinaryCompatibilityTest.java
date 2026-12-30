@@ -27,12 +27,41 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BinaryCompatibilityTest {
     private static final String PREFIX = "com/mcsquad/ui/";
+    private static final String STUDIO = PREFIX + "client/Studio";
     private static final ClassFile CLASS_FILE = ClassFile.of();
 
     @Test
     void preservesReleasedApi() throws IOException {
+        var archived = readRelease("mcsquad-ui-1.2.0.jar");
+        var problems = compatibilityProblems(readRelease("mcsquad-ui-1.0.1.jar"),
+                name -> Optional.ofNullable(archived.get(name)));
+        assertTrue(problems.isEmpty(), () -> String.join("\n", problems));
+    }
+
+    @Test
+    void changesOnlyTheStudioLayerRegistrationDescriptor() throws IOException {
+        var archived = readRelease("mcsquad-ui-1.2.0.jar");
+        var oldRegister = new Member("register", "(Lnet/neoforged/neoforge/client/event/RegisterGuiLayersEvent;)V");
+        var newRegister = new Member("register", "(Lnet/neoforged/neoforge/client/event/RegisterHudLayersEvent;)V");
+
+        assertEquals(List.of(STUDIO + "." + oldRegister + ": missing descriptor"),
+                compatibilityProblems(archived, BinaryCompatibilityTest::readCandidate));
+
+        var archivedStudio = members(Map.of(STUDIO, Optional.of(archived.get(STUDIO))));
+        var currentStudio = members(Map.of(STUDIO, readCandidate(STUDIO)));
+        assertPublicStatic(archivedStudio, oldRegister);
+        assertFalse(archivedStudio.containsKey(newRegister), () -> "Unexpected archived Studio." + newRegister);
+        assertPublicStatic(currentStudio, newRegister);
+    }
+
+    private static void assertPublicStatic(Map<Member, Set<AccessFlag>> declared, Member member) {
+        assertTrue(declared.getOrDefault(member, Set.of()).containsAll(Set.of(PUBLIC, STATIC)),
+                () -> "Expected a public static Studio." + member);
+    }
+
+    private static Map<String, ClassModel> readRelease(String fileName) throws IOException {
         var released = new HashMap<String, ClassModel>();
-        try (var jar = new JarFile(Path.of("artifacts", "mcsquad-ui-1.0.1.jar").toFile())) {
+        try (var jar = new JarFile(Path.of("artifacts", fileName).toFile())) {
             for (var entry : jar.stream().filter(e -> e.getName().startsWith(PREFIX)
                     && e.getName().endsWith(".class")).toList()) {
                 try (var bytes = jar.getInputStream(entry)) {
@@ -41,6 +70,11 @@ class BinaryCompatibilityTest {
                 }
             }
         }
+        return released;
+    }
+
+    private static List<String> compatibilityProblems(Map<String, ClassModel> released,
+            Function<String, Optional<ClassModel>> lookup) {
         var candidate = new HashMap<String, Optional<ClassModel>>();
         var api = released.keySet().stream()
                 .filter(name -> isApi(released, name)).sorted().toList();
@@ -49,14 +83,13 @@ class BinaryCompatibilityTest {
         var problems = new ArrayList<String>();
         for (String name : api) {
             var before = released.get(name);
-            var after = candidate.computeIfAbsent(name, BinaryCompatibilityTest::readCandidate);
+            var after = candidate.computeIfAbsent(name, lookup);
             if (after.isEmpty()) {
                 problems.add(name + ": missing class");
                 continue;
             }
             var oldHierarchy = hierarchy(before, n -> Optional.ofNullable(released.get(n)));
-            var newHierarchy = hierarchy(after.get(), n -> candidate.computeIfAbsent(n,
-                    BinaryCompatibilityTest::readCandidate));
+            var newHierarchy = hierarchy(after.get(), n -> candidate.computeIfAbsent(n, lookup));
             compareClass(before, after.get(), problems);
             for (String parent : oldHierarchy.keySet()) {
                 if (!parent.equals(name) && (!released.containsKey(parent) || isApi(released, parent))
@@ -66,7 +99,7 @@ class BinaryCompatibilityTest {
             }
             compareMembers(before, members(oldHierarchy), members(newHierarchy), problems);
         }
-        assertTrue(problems.isEmpty(), () -> String.join("\n", problems));
+        return problems;
     }
 
     private static Optional<ClassModel> readCandidate(String name) {
