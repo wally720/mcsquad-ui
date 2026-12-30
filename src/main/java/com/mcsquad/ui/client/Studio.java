@@ -52,7 +52,7 @@ public final class Studio {
     }
 
     @SubscribeEvent
-    public static void register(RegisterGuiLayersEvent e) {
+    public static void register(RegisterHudLayersEvent e) {
         if (enabled)
             e.registerAboveAll(
                     Identifier.parse("mcsquad_ui:studio"),

@@ -5,11 +5,11 @@ plugins {
 }
 
 group = 'com.mcsquad'
-version = '1.2.0'
+version = '2.0.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
-    version = '26.4.0.0-beta'
+    version = '26.4.1.7-beta'
     addModdingDependenciesTo sourceSets.test
     runs {
         client {
